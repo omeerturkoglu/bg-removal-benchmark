@@ -1,0 +1,10 @@
+opencv-python
+numpy
+torch
+torchvision
+segmentation-models-pytorch
+albumentations
+matplotlib
+pandas
+tqdm
+gradio

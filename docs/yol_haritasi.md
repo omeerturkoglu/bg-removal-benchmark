@@ -1,0 +1,98 @@
+# 🗺️ Yol Haritası
+
+E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı — fazlar ve yapılacaklar listesi.
+
+> 💡 **Kural:** GrabCut ve metrik kodları **ilk haftada** bitirilmeli. Derin öğrenme kısmı genelde beklenenden uzun sürer.
+
+| Faz | İçerik | Tahmini Süre |
+|---|---|---|
+| Faz 0 — Kurulum | Repo, klasör yapısı, ortam kurulumu, Colab hazırlığı | 1–2 gün |
+| Faz 1 — GrabCut | GrabCut ile uçtan uca ilk sonuç | 2–3 gün |
+| Faz 2 — Veri & Metrikler | DUTS, kendi test setimiz, metrik kodları | 3–4 gün |
+| Faz 3 — U-Net Eğitimi | Transfer learning ile eğitim | 1–1,5 hafta |
+| Faz 4 — Son İşlem | Morfoloji, kenar yumuşatma | 2–3 gün |
+| Faz 5 — Arayüz | Gradio demosu | 2–3 gün |
+| Faz 6 — Deneyler | Karşılaştırma ve hata analizi | 3–4 gün |
+| Faz 7 — Rapor & Sunum | Word raporu, slaytlar, README | 1 hafta |
+
+---
+
+## Faz 0 — Kurulum (1–2 gün)
+
+- [x] Proje klasör yapısının oluşturulması
+- [x] `requirements.txt` ve `.gitignore` dosyalarının hazırlanması
+- [x] `docs/` altındaki planlama dokümanlarının hazırlanması
+- [x] Yerel git reposunun başlatılması
+- [ ] GitHub'da uzak repo oluşturulması ve ilk push (ekip tarafından)
+- [ ] Her iki ekip üyesinin yerelde sanal ortam (`venv`) kurması
+- [ ] `pip install -r requirements.txt` ile bağımlılıkların kurulması
+- [ ] Google Colab'da GPU'lu çalışma ortamının hazırlanması (Drive bağlantısı, repo klonlama)
+- [ ] Kod stili ve branch/commit kurallarının belirlenmesi
+
+## Faz 1 — GrabCut (2–3 gün)
+
+- [ ] Görüntü okuma/yazma yardımcılarının yazılması
+- [ ] Dikdörtgen tabanlı GrabCut uygulaması (`src/grabcut.py`)
+- [ ] Maskeden alfa kanalı üretilip şeffaf PNG (RGBA) kaydedilmesi
+- [ ] Beyaz / düz renk arka plan seçeneğinin eklenmesi
+- [ ] Dikdörtgenin otomatik belirlenmesi (ör. kenarlardan sabit pay) seçeneğinin denenmesi
+- [ ] Birkaç örnek ürün fotoğrafı üzerinde uçtan uca test
+- [ ] İlk önce/sonra görsellerinin `results/ornek_ciktilar/` klasörüne kaydedilmesi
+
+## Faz 2 — Veri & Metrikler (3–4 gün)
+
+- [ ] DUTS-TR / DUTS-TE veri setinin indirilip `data/raw/` altına yerleştirilmesi
+- [ ] Veri setinin ön işlenmesi (yeniden boyutlandırma, maske ikilileştirme) → `data/processed/`
+- [ ] Eğitim / doğrulama ayrımının yapılması
+- [ ] 50–100 adet e-ticaret ürün fotoğrafının toplanması (ayakkabı, çanta, saat, kozmetik, elektronik vb.)
+- [ ] Ürün fotoğraflarının CVAT veya Label Studio ile etiketlenmesi → `data/ecommerce_test/`
+- [ ] Metrik fonksiyonlarının yazılması (`src/metrics.py`): IoU, Dice/F1, MAE, çıkarım süresi
+- [ ] Metrik fonksiyonlarının basit örneklerle doğrulanması
+- [ ] GrabCut'ın test setleri üzerinde ilk metrik sonuçlarının alınması (baseline)
+
+## Faz 3 — U-Net Eğitimi (1–1,5 hafta)
+
+- [ ] PyTorch `Dataset` / `DataLoader` sınıflarının yazılması (`src/dataset.py`)
+- [ ] albumentations ile veri artırma hattının kurulması
+- [ ] segmentation-models-pytorch ile ResNet34 encoder'lı U-Net tanımlanması (`src/unet.py`)
+- [ ] Kayıp fonksiyonunun seçilmesi (ör. BCE + Dice)
+- [ ] Colab defterinde eğitim döngüsünün kurulması (`notebooks/`)
+- [ ] Loss ve IoU değerlerinin epoch bazında kaydedilmesi
+- [ ] En iyi doğrulama skoruna sahip modelin `models/` altına kaydedilmesi
+- [ ] Hiperparametrelerin (öğrenme oranı, batch size, görüntü boyutu, epoch) kayıt altına alınması
+- [ ] Eğitim grafiklerinin `results/grafikler/` klasörüne kaydedilmesi
+
+## Faz 4 — Son İşlem (2–3 gün)
+
+- [ ] Morfolojik açma / kapama uygulanması (`src/postprocess.py`)
+- [ ] En büyük bağlı bileşenin korunması
+- [ ] Gaussian blur / guided filter ile kenar yumuşatma
+- [ ] Son işlemin GrabCut ve U-Net maskelerine uygulanması
+- [ ] Son işlem öncesi/sonrası metrik ve görsel karşılaştırma
+
+## Faz 5 — Arayüz (2–3 gün)
+
+- [ ] Gradio arayüzünün tasarlanması (`app/`)
+- [ ] Fotoğraf yükleme bileşeni
+- [ ] Yöntem seçimi (GrabCut / U-Net, son işlem açık/kapalı)
+- [ ] Arka plan seçimi (şeffaf / beyaz / düz renk)
+- [ ] Sonucun indirilebilir PNG olarak sunulması
+- [ ] Arayüzün yerelde ve Colab'da test edilmesi
+
+## Faz 6 — Deneyler (3–4 gün)
+
+- [ ] Tüm yöntemlerin aynı test görüntüleri ve aynı metrik fonksiyonlarıyla değerlendirilmesi
+- [ ] DUTS-TE ve kendi e-ticaret test setimiz için ayrı sonuç tabloları (`results/tablolar/`)
+- [ ] Çıkarım süresi ölçümleri (CPU ve GPU)
+- [ ] (Opsiyonel) `rembg` (U²-Net) ile referans karşılaştırma
+- [ ] Hata analizi: şeffaf ürünler, ince detaylar, arka planla benzer renkler, yansıtıcı yüzeyler
+- [ ] Başarılı/başarısız örneklerin görsel olarak derlenmesi
+
+## Faz 7 — Rapor & Sunum (1 hafta)
+
+- [ ] Word raporunun yazılması (bkz. `docs/rapor_taslagi.md`)
+- [ ] Sunum slaytlarının hazırlanması (bkz. `docs/sunum_taslagi.md`)
+- [ ] README'nin "Kurulum ve Kullanım" ve "Sonuçlar" bölümlerinin doldurulması
+- [ ] README'deki agent hazırlık talimatları bölümünün silinmesi
+- [ ] Demo provasının yapılması
+- [ ] Son kontrol ve teslim

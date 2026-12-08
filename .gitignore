@@ -1,0 +1,57 @@
+# --- Veri setleri (boyut nedeniyle repoya eklenmez) ---
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# --- Model ağırlıkları ---
+models/**/*.pth
+models/**/*.pt
+models/**/*.onnx
+*.pth
+*.pt
+*.onnx
+*.ckpt
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# --- Jupyter / Colab ---
+.ipynb_checkpoints/
+
+# --- Sanal ortamlar ---
+venv/
+.venv/
+env/
+ENV/
+
+# --- Ortam değişkenleri / gizli bilgiler ---
+.env
+.env.*
+
+# --- Gradio ---
+.gradio/
+flagged/
+
+# --- Loglar ve deney çıktıları ---
+*.log
+runs/
+wandb/
+lightning_logs/
+
+# --- IDE / editör ---
+.vscode/
+.idea/
+*.swp
+
+# --- İşletim sistemi ---
+.DS_Store
+Thumbs.db
+desktop.ini
