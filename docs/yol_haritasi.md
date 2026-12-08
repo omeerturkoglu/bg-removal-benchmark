@@ -58,7 +58,7 @@ E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı — fazlar ve yapılacakla
 - [ ] Kayıp fonksiyonunun seçilmesi (ör. BCE + Dice)
 - [ ] Colab defterinde eğitim döngüsünün kurulması (`notebooks/`)
 - [ ] Loss ve IoU değerlerinin epoch bazında kaydedilmesi
-- [ ] En iyi doğrulama skoruna sahip modelin `models/` altına kaydedilmesi
+- [ ] En iyi doğrulama skoruna sahip modelin `models/` altına kaydedilmesi (Colab'dan Drive'a yedeklenmesi ve demo bilgisayarına kopyalanması)
 - [ ] Hiperparametrelerin (öğrenme oranı, batch size, görüntü boyutu, epoch) kayıt altına alınması
 - [ ] Eğitim grafiklerinin `results/grafikler/` klasörüne kaydedilmesi
 
@@ -72,12 +72,40 @@ E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı — fazlar ve yapılacakla
 
 ## Faz 5 — Arayüz (2–3 gün)
 
+> **Amaç:** Hocaya modellerin başarılı çalıştığını göstermek ve yöntemlerin çıktı farklarını yan yana sunmak.
+> Arayüz (`app/`) model / işlem kodu içermez; tüm işlemler `src/` içindeki modüllerden çağrılır. Böylece demo ile rapordaki sonuçlar aynı koddan üretilir.
+
+**Sekme 1 — Tek Yöntem (son kullanıcı senaryosu)**
+
 - [ ] Gradio arayüzünün tasarlanması (`app/`)
 - [ ] Fotoğraf yükleme bileşeni
 - [ ] Yöntem seçimi (GrabCut / U-Net, son işlem açık/kapalı)
 - [ ] Arka plan seçimi (şeffaf / beyaz / düz renk)
 - [ ] Sonucun indirilebilir PNG olarak sunulması
+
+**Sekme 2 — Karşılaştırma (hocaya gösterim)**
+
+- [ ] Tek fotoğraf yüklenince tüm yöntemlerin çıktılarının yan yana gösterilmesi: GrabCut | U-Net | U-Net + son işlem | (opsiyonel) `rembg`
+- [ ] Her yöntem için çıkarım süresinin (ms) çıktının altında gösterilmesi
+- [ ] Seçilen görüntü `data/ecommerce_test/` içindense (gerçek maskesi varsa) IoU, Dice ve MAE değerlerinin tablo halinde gösterilmesi
+- [ ] İsteğe bağlı: maskelerin de (siyah-beyaz) yan yana gösterilmesi
+
+**GrabCut girdisi**
+
+- [ ] Otomatik dikdörtgen modu (kenarlardan sabit pay): karşılaştırma sekmesinde varsayılan
+- [ ] Kullanıcının dikdörtgen çizebildiği mod (tek yöntem sekmesinde opsiyonel)
+
+**Hazır demo örnekleri**
+
+- [ ] `data/ecommerce_test/` içinden 6–8 örnek seçilip arayüze hazır örnek (examples) olarak eklenmesi
+- [ ] Örneklerin her kategoriyi ve bilinçli zor durumları (şeffaf şişe, ürünle benzer renkli arka plan, gölge) kapsaması
+
+**Model ağırlıkları ve test**
+
+- [ ] Colab'da eğitilen en iyi U-Net ağırlığının (`.pth`) indirilip demo bilgisayarında `models/` altına kopyalanması (ağırlıklar `.gitignore` nedeniyle git ile gelmez)
+- [ ] Ağırlık dosyası yoksa arayüzün anlaşılır bir uyarı vermesi
 - [ ] Arayüzün yerelde ve Colab'da test edilmesi
+- [ ] Sunum yapılacak bilgisayarda internetsiz (offline) çalıştığının test edilmesi
 
 ## Faz 6 — Deneyler (3–4 gün)
 
@@ -94,5 +122,6 @@ E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı — fazlar ve yapılacakla
 - [ ] Sunum slaytlarının hazırlanması (bkz. `docs/sunum_taslagi.md`)
 - [ ] README'nin "Kurulum ve Kullanım" ve "Sonuçlar" bölümlerinin doldurulması
 - [ ] README'deki agent hazırlık talimatları bölümünün silinmesi
-- [ ] Demo provasının yapılması
+- [ ] Canlı demo bozulursa diye yedek karşılaştırma görsellerinin `results/ornek_ciktilar/` altına hazırlanması ve sunuma eklenmesi
+- [ ] Demo provasının (sunum bilgisayarında, ağırlık dosyası yüklü halde) yapılması
 - [ ] Son kontrol ve teslim

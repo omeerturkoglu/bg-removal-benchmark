@@ -30,7 +30,11 @@
 13. **Sonuçlar: Metrik Tablosu** — GrabCut vs. U-Net vs. son işlemli varyantlar (vs. opsiyonel `rembg`)
 14. **Sonuçlar: Görsel Karşılaştırma** — Aynı ürünler üzerinde yöntemlerin çıktıları
 15. **Hata Analizi** — Şeffaf ürünler, ince detaylar, benzer renkli arka planlar
-16. **Canlı Demo** — Gradio arayüzü: fotoğraf yükle → yöntem seç → şeffaf / beyaz arka planlı indir
+16. **Canlı Demo** — Gradio arayüzü:
+    - **Sekme 1 (Tek Yöntem):** fotoğraf yükle → yöntem seç → şeffaf / beyaz arka planlı indir
+    - **Sekme 2 (Karşılaştırma):** aynı fotoğrafta GrabCut | U-Net | U-Net + son işlem | (opsiyonel) `rembg` çıktıları yan yana, her birinin süresi ve (test setinden seçilen görüntülerde) IoU / Dice / MAE değerleri
+    - Hazır örneklerden zor durumlar gösterilir: şeffaf şişe, ürünle benzer renkli arka plan, gölgeli çekim
+    - **Yedek plan:** Canlı demo çalışmazsa `results/ornek_ciktilar/` içindeki hazır karşılaştırma görselleri gösterilir
 17. **Sınırlılıklar ve Gelecek Çalışmalar**
 18. **Sonuç** — Özet ve temel çıkarımlar
 19. **Kaynaklar**

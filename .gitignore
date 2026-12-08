@@ -35,6 +35,31 @@ ENV/
 # --- Ortam değişkenleri / gizli bilgiler ---
 .env
 .env.*
+*.pem
+*.key
+*.p12
+secrets/
+credentials*.json
+client_secret*.json
+service_account*.json
+kaggle.json
+.netrc
+.huggingface/
+hf_token*
+
+# --- Yerel AI asistanı ayarları (kişisel izinler / yollar içerebilir) ---
+.claude/settings.local.json
+
+# --- İndirilen arşivler (DUTS zip'leri vb. repoya girmesin) ---
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+
+# --- Colab'da Google Drive bağlama klasörü ---
+drive/
 
 # --- Gradio ---
 .gradio/

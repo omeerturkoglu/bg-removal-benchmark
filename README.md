@@ -138,22 +138,31 @@ Tüm yöntemler **aynı test görüntüleri** ve **aynı metrik fonksiyonlarıyl
 ```
 background-removal/
 ├── README.md
-├── requirements.txt
+├── backup.md             # Projeyi sıfırdan aynı hale getirme rehberi (kararlar + gerekçeler)
+├── requirements.txt      # Python paketleri
+├── data_requirements.txt # İndirilecek / hazırlanacak veriler (pip ile kullanılmaz)
 ├── .gitignore
 ├── data/
 │   ├── raw/              # İndirilen ham veri (git'e eklenmez)
+│   │   ├── DUTS-TR/
+│   │   └── DUTS-TE/
 │   ├── processed/        # Ön işlenmiş veri (git'e eklenmez)
 │   └── ecommerce_test/   # Kendi e-ticaret test setimiz
+│       ├── images/       #   Ürün fotoğrafları
+│       └── masks/        #   Aynı adlı ikili maskeler (demoda metrik göstermek için de kullanılır)
 ├── src/                  # Kaynak kodlar (geliştirme aşamasında eklenecek)
 │                         #   grabcut.py, unet.py, postprocess.py, metrics.py, dataset.py
 ├── notebooks/            # Colab eğitim ve deney defterleri
-├── models/               # Eğitilmiş model ağırlıkları (git'e eklenmez)
+├── models/               # Eğitilmiş model ağırlıkları (git'e eklenmez — demo bilgisayarına elle kopyalanır)
 ├── results/
-│   ├── ornek_ciktilar/   # Önce / sonra görselleri
+│   ├── ornek_ciktilar/   # Önce / sonra görselleri (canlı demo için yedek görseller de burada)
 │   ├── grafikler/        # Loss, IoU grafikleri
 │   └── tablolar/         # Metrik karşılaştırma tabloları
-├── docs/                 # Plan, görev dağılımı, rapor ve sunum taslakları
+├── docs/                 # Plan, görev dağılımı, veri seti, metrik, rapor ve sunum taslakları
 └── app/                  # Gradio arayüzü (geliştirme aşamasında eklenecek)
+                          #   Sekme 1: Tek yöntem → şeffaf/beyaz arka planlı indir
+                          #   Sekme 2: Karşılaştırma → tüm yöntemler yan yana + süre + IoU/Dice/MAE
+                          #   Model kodu içermez; src/ modüllerini çağırır
 ```
 
 ---
@@ -167,7 +176,7 @@ background-removal/
 | **Faz 2 — Veri & Metrikler** | DUTS'u indirme, kendi test setini toplama ve etiketleme, metrik kodları | 3–4 gün |
 | **Faz 3 — U-Net Eğitimi** | Transfer learning ile eğitim, loss/IoU takibi, en iyi modeli kaydetme | 1–1,5 hafta |
 | **Faz 4 — Son İşlem** | Morfoloji, kenar yumuşatma, önce/sonra karşılaştırması | 2–3 gün |
-| **Faz 5 — Arayüz** | Gradio: fotoğraf yükle → yöntem seç → şeffaf/beyaz arka planlı indir | 2–3 gün |
+| **Faz 5 — Arayüz** | Gradio: fotoğraf yükle → yöntem seç → şeffaf/beyaz arka planlı indir; yöntemleri yan yana gösteren karşılaştırma sekmesi | 2–3 gün |
 | **Faz 6 — Deneyler** | Tüm yöntemlerin karşılaştırılması, hata analizi | 3–4 gün |
 | **Faz 7 — Rapor & Sunum** | Word raporu, sunum slaytları, README'nin son hali | 1 hafta |
 

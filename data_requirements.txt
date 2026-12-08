@@ -1,0 +1,104 @@
+# =====================================================================
+#  VERİ GEREKSİNİMLERİ — Projede indirilmesi / hazırlanması gereken görseller
+# =====================================================================
+#  requirements.txt  → Python paketleri (pip ile kurulur)
+#  data_requirements.txt (bu dosya) → Görüntü / maske verileri (elle indirilir)
+#
+#  Bu dosya pip ile KULLANILMAZ. Ayrıntılar: docs/veri_seti.md
+#  Veriler repoya eklenmez (data/raw/ .gitignore içinde).
+# =====================================================================
+
+
+# ---------------------------------------------------------------------
+# [1] DUTS-TR — U-Net EĞİTİM verisi            (ZORUNLU)
+# ---------------------------------------------------------------------
+#  İçerik : 10.553 görüntü + her birinin ikili maskesi
+#  Link   : http://saliencydetection.net/duts/download/DUTS-TR.zip
+#  Hedef  : data/raw/DUTS-TR/
+#  Açılınca beklenen yapı:
+#           data/raw/DUTS-TR/DUTS-TR-Image/   (.jpg görüntüler)
+#           data/raw/DUTS-TR/DUTS-TR-Mask/    (.png maskeler)
+#
+#  Terminal (Git Bash / Linux / Colab'da başına ! koyarak):
+#    curl -L -o DUTS-TR.zip http://saliencydetection.net/duts/download/DUTS-TR.zip
+#    unzip DUTS-TR.zip -d data/raw/
+#    (Windows'ta zip'e sağ tık → "Tümünü ayıkla" → data/raw/ seçmek de olur)
+
+
+# ---------------------------------------------------------------------
+# [2] DUTS-TE — U-Net TEST verisi              (ZORUNLU)
+# ---------------------------------------------------------------------
+#  İçerik : 5.019 görüntü + her birinin ikili maskesi
+#  Link   : http://saliencydetection.net/duts/download/DUTS-TE.zip
+#  Hedef  : data/raw/DUTS-TE/
+#  Açılınca beklenen yapı:
+#           data/raw/DUTS-TE/DUTS-TE-Image/
+#           data/raw/DUTS-TE/DUTS-TE-Mask/
+#
+#  Terminal:
+#    curl -L -o DUTS-TE.zip http://saliencydetection.net/duts/download/DUTS-TE.zip
+#    unzip DUTS-TE.zip -d data/raw/
+
+
+# ---------------------------------------------------------------------
+#  DUTS indirdikten sonra YAPILACAK KONTROLLER
+# ---------------------------------------------------------------------
+#  [ ] Zip içindeki klasör adları yukarıdakiyle aynı mı? (farklıysa not alın)
+#  [ ] Resmi sayfadaki 2018-01-22 düzeltme listesini uygulayın:
+#        http://saliencydetection.net/duts/   → "What's New" bölümü
+#        (bazı maskeler silinecek, DUTS-TR-Mask içindeki 3 adet .jpg maske .png'ye çevrilecek)
+#  [ ] Görüntü sayısı ile maske sayısı eşit mi?
+#  [ ] Zip dosyalarını sildikten sonra repoya hiçbir şey eklenmediğini kontrol edin (git status)
+#
+#  Lisans: Açık lisans yok, "All rights reserved". Sadece akademik kullanım,
+#  repoda paylaşılmaz, raporda Wang vd. (CVPR 2017) makalesine atıf yapılır.
+
+
+# ---------------------------------------------------------------------
+# [3] KENDİ E-TİCARET TEST SETİMİZ              (ZORUNLU — İNDİRİLMEZ, EKİP HAZIRLAR)
+# ---------------------------------------------------------------------
+#  Hedef görüntüler : data/ecommerce_test/images/   (.jpg)
+#  Hedef maskeler   : data/ecommerce_test/masks/    (aynı adlı .png, ürün=beyaz, arka plan=siyah)
+#  Toplam           : 60 fotoğraf (minimum 50, en fazla 100)
+#
+#  Kategori        Adet   Dosya adı örneği       Neyi test eder?
+#  -------------   ----   --------------------   ---------------------------------------
+#  Ayakkabı         10    ayakkabi_01.jpg        Genel performans, bağcık detayları
+#  Çanta            10    canta_01.jpg           Askı gibi ince parçalar
+#  Saat / takı      10    saat_01.jpg            Çok ince detay, metal yansıması
+#  Kozmetik/parfüm  10    kozmetik_01.jpg        Şeffaf cam, yansıtıcı yüzey
+#  Elektronik       10    elektronik_01.jpg      Kablolar, siyah/parlak yüzeyler
+#  Giyim            10    giyim_01.jpg           Kumaş kenarları, yumuşak hatlar
+#
+#  Her kategorideki 10 fotoğrafın arka plan dağılımı:
+#    3 adet → düz, açık renk arka plan (masa, duvar)
+#    3 adet → dokulu / karmaşık arka plan (halı, ahşap, dağınık oda)
+#    2 adet → ÜRÜNLE BENZER RENKLİ arka plan (ör. siyah çanta siyah koltukta)
+#    2 adet → belirgin gölgeli çekim
+#
+#  Kaynak:
+#    ✔ Tercihen ekibin kendi telefonuyla çektiği fotoğraflar (telif sorunu yok)
+#    ✔ Ücretsiz ve değiştirmeye izin veren stok fotoğraf siteleri (lisans kontrol edilerek)
+#    ✘ E-ticaret sitelerinden izinsiz görsel KAYDETMEYİN (telif hakkı)
+#    → Her görselin kaynağını data/ecommerce_test/kaynaklar.csv dosyasına yazın
+#
+#  Etiketleme (maske çizimi): CVAT (https://www.cvat.ai/) veya Label Studio (https://labelstud.io/)
+#    - Sadece ürün maskelenir; gölge ve yansıma arka plan sayılır
+#    - Maske, görüntüyle aynı ad ve aynı çözünürlükte PNG olarak kaydedilir
+
+
+# ---------------------------------------------------------------------
+#  OTOMATİK İNDİRİLENLER (elle bir şey yapmanız GEREKMEZ)
+# ---------------------------------------------------------------------
+#  - ResNet34 ImageNet ön-eğitimli ağırlıkları: segmentation-models-pytorch,
+#    U-Net ilk oluşturulduğunda kendisi indirir.
+#  - (Opsiyonel) rembg / U²-Net modeli: rembg ilk çalıştırıldığında kendisi indirir.
+
+
+# ---------------------------------------------------------------------
+#  ÖZET — Sizin indirmeniz gereken dosyalar
+# ---------------------------------------------------------------------
+#  [ ] DUTS-TR.zip  → data/raw/
+#  [ ] DUTS-TE.zip  → data/raw/
+#  [ ] 60 ürün fotoğrafı çekilecek/toplanacak → data/ecommerce_test/images/
+#  [ ] 60 maske çizilecek                     → data/ecommerce_test/masks/
