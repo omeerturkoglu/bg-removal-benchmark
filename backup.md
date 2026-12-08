@@ -18,7 +18,7 @@
 5. **Bölüm 5 (Doğrulama)** içindeki kontrolleri yap.
 6. Git adımları için **Bölüm 6**'ya bak. **Asla push yapma.**
 
-> ⚠️ Ek A'daki `README.md` içinde "AGENT İÇİN HAZIRLIK TALİMATLARI" bölümü vardır. O talimatlar **zaten uygulanmıştır**; o bölümü yeniden yorumlayıp farklı bir şey üretme. Bu dosyadaki (backup.md) adımlar önceliklidir.
+> ⚠️ README'nin ilk halinde bir "AGENT İÇİN HAZIRLIK TALİMATLARI" bölümü vardı; o talimatlar uygulandı ve bölüm Adım 7'de README'den silindi. Ek A'daki README güncel (silinmiş) haldir. Bu dosyadaki (backup.md) adımlar önceliklidir.
 
 ---
 
@@ -142,6 +142,15 @@ Kullanıcının sorusu: "Hocaya modellerin başarılı çalıştığını ve ç�
 | Proje kökünde kalan geçici test dosyaları (`C:_Users_..._scratchpad_rt_*`) silindi. | `backup.md` doğrulaması sırasında hatalı bir komutun yan ürünüydü; repoya girmemeliydi. |
 | GitHub'da `omeerturkoglu/bg-removal-benchmark` adıyla **public** repo oluşturuldu, `origin` olarak eklendi, commit edilip push yapıldı. | Ekip açıkça istedi; README'deki "push yapılmayacak" kuralını bu adım için ekip kaldırdı. |
 
+### Adım 7 — Collaborator, roller ve README temizliği
+
+| Ne yapıldı | Neden |
+|---|---|
+| İbrahim Emir Çınkır (GitHub: `vaard963`) repoya **write** yetkisiyle collaborator olarak davet edildi. | Ekip istedi. Write yetkisi dal açma, push ve PR için yeterli; repo silme / ayar değiştirme yetkisi vermez. GitHub "Contributors" listesine ilk commit'inden sonra otomatik girer. |
+| Roller eşleştirildi: **Kişi A = İbrahim Emir Çınkır** (GrabCut, son işlem, Gradio arayüzü), **Kişi B = Ömer Türkoğlu** (veri seti, U-Net eğitimi). `docs/gorev_dagilimi.md` ve README'deki görev tablosu isimlerle güncellendi. | Ekip "GrabCut Emir'de, U-Net bende (Ömer)" dedi; README'deki rol grupları buna göre bütün olarak atandı. |
+| README'den "AGENT İÇİN HAZIRLIK TALİMATLARI" bölümü ve "// Şimdilik Veri Seti'ni atlamanı istiyorum..." notu silindi. | Hazırlık bitti; bölüm "hazırlık bitince silinecek" diyordu, ekip onay verdi. Not da artık geçersizdi (veri seti dokümanı yazıldı). |
+| `docs/yol_haritasi.md` Faz 0'da tamamlananlar işaretlendi. | Gerçek durumu yansıtması için. |
+
 > ⚠️ **Gelecek için gizlilik notu:** `data/ecommerce_test/images/` içine kendi çektiğiniz fotoğraflar konacak ve bu klasör git'e dahil. Telefon fotoğraflarında **EXIF konum (GPS) bilgisi** olabilir; public repoya eklemeden önce EXIF verisi temizlenmeli. Lisansı paylaşıma izin vermeyen görseller de eklenmemeli.
 
 ---
@@ -217,7 +226,7 @@ app/.gitkeep
 
 | Dosya | Amaç |
 |---|---|
-| `README.md` | Projenin ana tanıtımı (ekip tarafından yazıldı, agent tarafından sadece klasör şeması ve Faz 5 satırı güncellendi) |
+| `README.md` | Projenin ana tanıtımı (ekip tarafından yazıldı; agent klasör şemasını, Faz 5 satırını ve görev tablosundaki isimleri güncelledi, hazırlık talimatları bölümünü sildi) |
 | `requirements.txt` | Python paketleri |
 | `data_requirements.txt` | İndirilecek / hazırlanacak veriler |
 | `.gitignore` | Git'e girmeyecek dosyalar |
@@ -251,6 +260,8 @@ app/.gitkeep
 - Commit yazar e-postası: bu repoda GitHub noreply adresi (kişisel e-posta kullanılmaz).
 - Commit 1: `chore: proje iskeleti ve dokümantasyon hazırlığı` → Adım 1'in tamamı.
 - Commit 2: `docs: veri seti, veri gereksinimleri, arayüz planı ve backup.md` → Adım 2–6.
+- Commit 3: `docs: rolleri isimlendir, README'den hazırlık talimatlarını kaldır` → Adım 7.
+- Collaborator: `vaard963` (write).
 - **Sıfırdan kurulumda:** Önce `git config user.email` ile noreply adresini ayarla, sonra tüm dosyaları tek commit ile kaydet. Commit hash'leri doğal olarak farklı olacaktır.
 - **Push'u sadece ekip açıkça isterse yap.** Uzak repo zaten varsa yeniden oluşturma.
 
@@ -258,8 +269,10 @@ app/.gitkeep
 
 ## 7. Açık Kalan Konular (Ekibin Kararı Gerekenler)
 
-- Kişi A / Kişi B rollerinin isimlerle eşleştirilmesi (`docs/gorev_dagilimi.md`).
-- README'deki "AGENT İÇİN HAZIRLIK TALİMATLARI" bölümünün ve "// Şimdilik Veri Seti'ni atlamanı istiyorum" notunun silinmesi.
+- İbrahim'in collaborator davetini kabul etmesi.
+- Her iki üyenin yerel ortam kurulumu (`venv` + `pip install -r requirements.txt`) ve Colab GPU kontrolü.
+- Branch / commit / PR kurallarının belirlenmesi.
+- Kod aşamasında AI asistanının rolü (rehber mi, birlikte yazma mı) — hocanın AI kullanım kuralına göre karar verilecek.
 - Kendi test seti fotoğraflarının public repoya eklenmeden önce EXIF (konum) verisinin temizlenmesi.
 - DUTS'un indirilmesi, kendi test setinin çekilmesi ve etiketlenmesi (`data_requirements.txt`).
 
@@ -286,33 +299,6 @@ app/.gitkeep
 >
 > **Ekip:** Ömer Türkoğlu (2230656021) / İbrahim Emir Çınkır (2220656008)
 
-
----
-
-## ⚠️ AGENT İÇİN HAZIRLIK TALİMATLARI (Hazırlık bitince bu bölüm silinecek)
-
-Bu README'yi okuyan agent, **yalnızca proje iskeletini ve dokümantasyon hazırlıklarını** yapacak.
-
-### ❌ Kesinlikle YAPILMAYACAKLAR
-- **Hiçbir şekilde kod yazılmayacak.** `.py`, `.ipynb` veya başka bir kaynak kod dosyası oluşturulmayacak, fonksiyon/sınıf iskeleti dahi yazılmayacak.
-- Model indirilmeyecek, veri seti indirilmeyecek, eğitim başlatılmayacak.
-- `pip install` veya başka bir paket kurulumu yapılmayacak.
-- Uzak repoya (GitHub) **push yapılmayacak**; push'u ekip kendisi yapacak.
-
-### ✅ YAPILACAKLAR
-1. Aşağıdaki **"Proje Klasör Yapısı"** bölümündeki klasörleri oluştur. Boş klasörlerin git'te görünmesi için içlerine `.gitkeep` koy. `.py` dosyalarını **oluşturma**, sadece klasörleri oluştur.
-2. `requirements.txt` dosyasını aşağıdaki **"Kullanılacak Teknolojiler"** listesine göre hazırla (sadece paket adları, versiyon sabitlemeden).
-3. Python projesine uygun bir `.gitignore` hazırla. Mutlaka şunlar hariç tutulsun: `data/raw/`, `data/processed/`, `models/` içindeki ağırlık dosyaları (`*.pth`, `*.pt`, `*.onnx`), `__pycache__/`, `.ipynb_checkpoints/`, sanal ortam klasörleri (`venv/`, `.venv/`), `.env`.
-4. `docs/` klasörü altında şu Markdown dosyalarını hazırla:
-   - `docs/yol_haritasi.md` → "Yol Haritası" bölümündeki fazları, her faz için yapılacaklar checklist'i (`- [ ]`) ile detaylandır.
-   - `docs/gorev_dagilimi.md` → "Görev Dağılımı" bölümünü tablo halinde, her görev için durum sütunu (Başlamadı / Devam / Bitti) ekleyerek yaz.
-   - `docs/veri_seti.md` → Kullanılacak veri setlerinin adı, ne içerdiği, neden seçildiği, nereden indirileceği (resmi kaynak araştırılıp link eklenmeli) ve lisans/kullanım koşulları.
-   - `docs/metrikler.md` → IoU, Dice/F1, MAE ve çıkarım süresi metriklerinin tanımı, formülü (LaTeX) ve neyi ölçtüğünün kısa açıklaması.
-   - `docs/rapor_taslagi.md` → Word raporunun bölüm başlıkları ve her başlık altında yazılacak içeriğin madde madde açıklaması ("Rapor İskeleti" bölümüne göre).
-   - `docs/sunum_taslagi.md` → Sunum slaytlarının başlık listesi; içinde **DeepLabV3+ artı/eksi slaytı** mutlaka yer alsın (bkz. "Neden DeepLabV3+ Kullanmadık?").
-5. `results/` altında `ornek_ciktilar/`, `grafikler/`, `tablolar/` alt klasörlerini oluştur.
-6. Yerel git reposu yoksa `git init` yap ve tüm hazırlıkları **tek bir commit** ile kaydet: `chore: proje iskeleti ve dokümantasyon hazırlığı`.
-7. İş bitince yapılan her şeyin kısa bir özetini ve oluşturulan dosyaların listesini ver.
 
 ---
 
@@ -373,7 +359,7 @@ Hocamızın önerdiği yöntemlerden biri olan DeepLabV3+'ı değerlendirdik anc
 | Literatürde güçlü bir referans | Ürünler için U-Net'e göre belirgin bir avantaj sağlamadan daha fazla karmaşıklık getirir |
 
 ---
-// Şimdilik Veri Seti'ni atlamanı istiyorum daha sonra bakabiliriz buraya . 
+
 ## 🗂️ Veri Seti
 
 | Veri Seti | Kullanım Amacı | Açıklama |
@@ -469,11 +455,11 @@ background-removal/
 
 | Görev | Sorumlu |
 |---|---|
-| GrabCut uygulaması | Kişi A |
-| Son işlem (post-processing) | Kişi A |
-| Gradio arayüzü | Kişi A |
-| Veri seti hazırlığı ve etiketleme | Kişi B |
-| U-Net eğitimi ve deneyleri | Kişi B |
+| GrabCut uygulaması | İbrahim Emir Çınkır |
+| Son işlem (post-processing) | İbrahim Emir Çınkır |
+| Gradio arayüzü | İbrahim Emir Çınkır |
+| Veri seti hazırlığı ve etiketleme | Ömer Türkoğlu |
+| U-Net eğitimi ve deneyleri | Ömer Türkoğlu |
 | Metrik kodları | **Birlikte** (sonuçların karşılaştırılabilir olması için) |
 | Deneyler ve hata analizi | **Birlikte** |
 | Rapor ve sunum | **Birlikte** |
@@ -760,7 +746,11 @@ E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı — fazlar ve yapılacakla
 - [x] `requirements.txt` ve `.gitignore` dosyalarının hazırlanması
 - [x] `docs/` altındaki planlama dokümanlarının hazırlanması
 - [x] Yerel git reposunun başlatılması
-- [ ] GitHub'da uzak repo oluşturulması ve ilk push (ekip tarafından)
+- [x] GitHub'da public uzak repo oluşturulması ve ilk push (`omeerturkoglu/bg-removal-benchmark`)
+- [x] Gizlilik kontrolü (commit e-postası noreply, gizli dosyalar `.gitignore`'da)
+- [x] Rollerin paylaşılması (Kişi A: İbrahim Emir Çınkır, Kişi B: Ömer Türkoğlu)
+- [x] README'deki agent hazırlık talimatları bölümünün silinmesi
+- [ ] İbrahim'in GitHub collaborator davetini kabul etmesi
 - [ ] Her iki ekip üyesinin yerelde sanal ortam (`venv`) kurması
 - [ ] `pip install -r requirements.txt` ile bağımlılıkların kurulması
 - [ ] Google Colab'da GPU'lu çalışma ortamının hazırlanması (Drive bağlantısı, repo klonlama)
@@ -858,7 +848,6 @@ E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı — fazlar ve yapılacakla
 - [ ] Word raporunun yazılması (bkz. `docs/rapor_taslagi.md`)
 - [ ] Sunum slaytlarının hazırlanması (bkz. `docs/sunum_taslagi.md`)
 - [ ] README'nin "Kurulum ve Kullanım" ve "Sonuçlar" bölümlerinin doldurulması
-- [ ] README'deki agent hazırlık talimatları bölümünün silinmesi
 - [ ] Canlı demo bozulursa diye yedek karşılaştırma görsellerinin `results/ornek_ciktilar/` altına hazırlanması ve sunuma eklenmesi
 - [ ] Demo provasının (sunum bilgisayarında, ağırlık dosyası yüklü halde) yapılması
 - [ ] Son kontrol ve teslim
@@ -871,27 +860,27 @@ E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı — fazlar ve yapılacakla
 
 **Ekip:** Ömer Türkoğlu (2230656021) / İbrahim Emir Çınkır (2220656008)
 
-> Kişi A ve Kişi B rolleri ekip tarafından isimlerle eşleştirilecektir.
->
 > **Durum değerleri:** Başlamadı / Devam / Bitti
-
-| # | Görev | Sorumlu | İlgili Faz | Durum |
-|---|---|---|---|---|
-| 1 | GrabCut uygulaması | Kişi A | Faz 1 | Başlamadı |
-| 2 | Son işlem (post-processing) | Kişi A | Faz 4 | Başlamadı |
-| 3 | Gradio arayüzü | Kişi A | Faz 5 | Başlamadı |
-| 4 | Veri seti hazırlığı ve etiketleme | Kişi B | Faz 2 | Başlamadı |
-| 5 | U-Net eğitimi ve deneyleri | Kişi B | Faz 3 | Başlamadı |
-| 6 | Metrik kodları | **Birlikte** (sonuçların karşılaştırılabilir olması için) | Faz 2 | Başlamadı |
-| 7 | Deneyler ve hata analizi | **Birlikte** | Faz 6 | Başlamadı |
-| 8 | Rapor ve sunum | **Birlikte** | Faz 7 | Başlamadı |
 
 ## Rol Eşleştirmesi
 
-| Rol | Ekip Üyesi |
-|---|---|
-| Kişi A | _belirlenecek_ |
-| Kişi B | _belirlenecek_ |
+| Rol | Ekip Üyesi | GitHub | Sorumluluk Alanı |
+|---|---|---|---|
+| Kişi A | İbrahim Emir Çınkır | [@vaard963](https://github.com/vaard963) | GrabCut, son işlem, Gradio arayüzü |
+| Kişi B | Ömer Türkoğlu | [@omeerturkoglu](https://github.com/omeerturkoglu) | Veri seti, U-Net eğitimi |
+
+## Görevler
+
+| # | Görev | Sorumlu | İlgili Faz | Durum |
+|---|---|---|---|---|
+| 1 | GrabCut uygulaması | İbrahim Emir Çınkır | Faz 1 | Başlamadı |
+| 2 | Son işlem (post-processing) | İbrahim Emir Çınkır | Faz 4 | Başlamadı |
+| 3 | Gradio arayüzü | İbrahim Emir Çınkır | Faz 5 | Başlamadı |
+| 4 | Veri seti hazırlığı ve etiketleme | Ömer Türkoğlu | Faz 2 | Başlamadı |
+| 5 | U-Net eğitimi ve deneyleri | Ömer Türkoğlu | Faz 3 | Başlamadı |
+| 6 | Metrik kodları | **Birlikte** (sonuçların karşılaştırılabilir olması için) | Faz 2 | Başlamadı |
+| 7 | Deneyler ve hata analizi | **Birlikte** | Faz 6 | Başlamadı |
+| 8 | Rapor ve sunum | **Birlikte** | Faz 7 | Başlamadı |
 ~~~~~
 
 ### `docs/veri_seti.md`

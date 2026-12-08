@@ -8,33 +8,6 @@
 
 ---
 
-## ⚠️ AGENT İÇİN HAZIRLIK TALİMATLARI (Hazırlık bitince bu bölüm silinecek)
-
-Bu README'yi okuyan agent, **yalnızca proje iskeletini ve dokümantasyon hazırlıklarını** yapacak.
-
-### ❌ Kesinlikle YAPILMAYACAKLAR
-- **Hiçbir şekilde kod yazılmayacak.** `.py`, `.ipynb` veya başka bir kaynak kod dosyası oluşturulmayacak, fonksiyon/sınıf iskeleti dahi yazılmayacak.
-- Model indirilmeyecek, veri seti indirilmeyecek, eğitim başlatılmayacak.
-- `pip install` veya başka bir paket kurulumu yapılmayacak.
-- Uzak repoya (GitHub) **push yapılmayacak**; push'u ekip kendisi yapacak.
-
-### ✅ YAPILACAKLAR
-1. Aşağıdaki **"Proje Klasör Yapısı"** bölümündeki klasörleri oluştur. Boş klasörlerin git'te görünmesi için içlerine `.gitkeep` koy. `.py` dosyalarını **oluşturma**, sadece klasörleri oluştur.
-2. `requirements.txt` dosyasını aşağıdaki **"Kullanılacak Teknolojiler"** listesine göre hazırla (sadece paket adları, versiyon sabitlemeden).
-3. Python projesine uygun bir `.gitignore` hazırla. Mutlaka şunlar hariç tutulsun: `data/raw/`, `data/processed/`, `models/` içindeki ağırlık dosyaları (`*.pth`, `*.pt`, `*.onnx`), `__pycache__/`, `.ipynb_checkpoints/`, sanal ortam klasörleri (`venv/`, `.venv/`), `.env`.
-4. `docs/` klasörü altında şu Markdown dosyalarını hazırla:
-   - `docs/yol_haritasi.md` → "Yol Haritası" bölümündeki fazları, her faz için yapılacaklar checklist'i (`- [ ]`) ile detaylandır.
-   - `docs/gorev_dagilimi.md` → "Görev Dağılımı" bölümünü tablo halinde, her görev için durum sütunu (Başlamadı / Devam / Bitti) ekleyerek yaz.
-   - `docs/veri_seti.md` → Kullanılacak veri setlerinin adı, ne içerdiği, neden seçildiği, nereden indirileceği (resmi kaynak araştırılıp link eklenmeli) ve lisans/kullanım koşulları.
-   - `docs/metrikler.md` → IoU, Dice/F1, MAE ve çıkarım süresi metriklerinin tanımı, formülü (LaTeX) ve neyi ölçtüğünün kısa açıklaması.
-   - `docs/rapor_taslagi.md` → Word raporunun bölüm başlıkları ve her başlık altında yazılacak içeriğin madde madde açıklaması ("Rapor İskeleti" bölümüne göre).
-   - `docs/sunum_taslagi.md` → Sunum slaytlarının başlık listesi; içinde **DeepLabV3+ artı/eksi slaytı** mutlaka yer alsın (bkz. "Neden DeepLabV3+ Kullanmadık?").
-5. `results/` altında `ornek_ciktilar/`, `grafikler/`, `tablolar/` alt klasörlerini oluştur.
-6. Yerel git reposu yoksa `git init` yap ve tüm hazırlıkları **tek bir commit** ile kaydet: `chore: proje iskeleti ve dokümantasyon hazırlığı`.
-7. İş bitince yapılan her şeyin kısa bir özetini ve oluşturulan dosyaların listesini ver.
-
----
-
 ## 📌 Proje Hakkında
 
 E-ticaret sitelerinde ürün fotoğraflarının **beyaz veya şeffaf arka plan** üzerinde sunulması standart bir gerekliliktir. Bu iş genelde Photoshop gibi araçlarla elle yapılır ve çok zaman alır.
@@ -92,7 +65,7 @@ Hocamızın önerdiği yöntemlerden biri olan DeepLabV3+'ı değerlendirdik anc
 | Literatürde güçlü bir referans | Ürünler için U-Net'e göre belirgin bir avantaj sağlamadan daha fazla karmaşıklık getirir |
 
 ---
-// Şimdilik Veri Seti'ni atlamanı istiyorum daha sonra bakabiliriz buraya . 
+
 ## 🗂️ Veri Seti
 
 | Veri Seti | Kullanım Amacı | Açıklama |
@@ -188,11 +161,11 @@ background-removal/
 
 | Görev | Sorumlu |
 |---|---|
-| GrabCut uygulaması | Kişi A |
-| Son işlem (post-processing) | Kişi A |
-| Gradio arayüzü | Kişi A |
-| Veri seti hazırlığı ve etiketleme | Kişi B |
-| U-Net eğitimi ve deneyleri | Kişi B |
+| GrabCut uygulaması | İbrahim Emir Çınkır |
+| Son işlem (post-processing) | İbrahim Emir Çınkır |
+| Gradio arayüzü | İbrahim Emir Çınkır |
+| Veri seti hazırlığı ve etiketleme | Ömer Türkoğlu |
+| U-Net eğitimi ve deneyleri | Ömer Türkoğlu |
 | Metrik kodları | **Birlikte** (sonuçların karşılaştırılabilir olması için) |
 | Deneyler ve hata analizi | **Birlikte** |
 | Rapor ve sunum | **Birlikte** |

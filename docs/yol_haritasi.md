@@ -23,7 +23,11 @@ E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı — fazlar ve yapılacakla
 - [x] `requirements.txt` ve `.gitignore` dosyalarının hazırlanması
 - [x] `docs/` altındaki planlama dokümanlarının hazırlanması
 - [x] Yerel git reposunun başlatılması
-- [ ] GitHub'da uzak repo oluşturulması ve ilk push (ekip tarafından)
+- [x] GitHub'da public uzak repo oluşturulması ve ilk push (`omeerturkoglu/bg-removal-benchmark`)
+- [x] Gizlilik kontrolü (commit e-postası noreply, gizli dosyalar `.gitignore`'da)
+- [x] Rollerin paylaşılması (Kişi A: İbrahim Emir Çınkır, Kişi B: Ömer Türkoğlu)
+- [x] README'deki agent hazırlık talimatları bölümünün silinmesi
+- [ ] İbrahim'in GitHub collaborator davetini kabul etmesi
 - [ ] Her iki ekip üyesinin yerelde sanal ortam (`venv`) kurması
 - [ ] `pip install -r requirements.txt` ile bağımlılıkların kurulması
 - [ ] Google Colab'da GPU'lu çalışma ortamının hazırlanması (Drive bağlantısı, repo klonlama)
@@ -121,7 +125,6 @@ E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı — fazlar ve yapılacakla
 - [ ] Word raporunun yazılması (bkz. `docs/rapor_taslagi.md`)
 - [ ] Sunum slaytlarının hazırlanması (bkz. `docs/sunum_taslagi.md`)
 - [ ] README'nin "Kurulum ve Kullanım" ve "Sonuçlar" bölümlerinin doldurulması
-- [ ] README'deki agent hazırlık talimatları bölümünün silinmesi
 - [ ] Canlı demo bozulursa diye yedek karşılaştırma görsellerinin `results/ornek_ciktilar/` altına hazırlanması ve sunuma eklenmesi
 - [ ] Demo provasının (sunum bilgisayarında, ağırlık dosyası yüklü halde) yapılması
 - [ ] Son kontrol ve teslim
