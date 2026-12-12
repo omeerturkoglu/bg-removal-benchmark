@@ -126,8 +126,8 @@ data/ecommerce_test/
 
 ## Kontrol Listesi
 
-- [ ] DUTS-TR ve DUTS-TE resmi sayfadan indirildi ve `data/raw/` altına açıldı
-- [ ] Resmi sayfadaki düzeltme listesi uygulandı, görüntü–maske eşleşmesi doğrulandı
-- [ ] DUTS-TR içinden doğrulama (validation) kısmı ayrıldı
+- [x] DUTS-TR ve DUTS-TE resmi sayfadan indirildi ve `data/raw/` altına açıldı
+- [x] Resmi sayfadaki düzeltme listesi uygulandı, görüntü–maske eşleşmesi doğrulandı
+- [x] DUTS-TR içinden doğrulama (validation) kısmı ayrıldı
 - [ ] E-ticaret ürün fotoğrafları toplandı ve kaynakları kayıt altına alındı
 - [ ] Ürün fotoğrafları etiketlendi, maskeler `data/ecommerce_test/masks/` altına kaydedildi
