@@ -51,16 +51,16 @@ E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı — fazlar ve yapılacakla
 - [x] Eğitim / doğrulama ayrımının yapılması (DUTS-TR: %90 train / %10 val, seed=42)
 - [ ] 50–100 adet e-ticaret ürün fotoğrafının toplanması (ayakkabı, çanta, saat, kozmetik, elektronik vb.)
 - [ ] Ürün fotoğraflarının CVAT veya Label Studio ile etiketlenmesi → `data/ecommerce_test/`
-- [ ] Metrik fonksiyonlarının yazılması (`src/metrics.py`): IoU, Dice/F1, MAE, çıkarım süresi
-- [ ] Metrik fonksiyonlarının basit örneklerle doğrulanması
+- [x] Metrik fonksiyonlarının yazılması (`src/metrics.py`): IoU, Dice/F1, MAE, çıkarım süresi
+- [x] Metrik fonksiyonlarının basit örneklerle doğrulanması
 - [ ] GrabCut'ın test setleri üzerinde ilk metrik sonuçlarının alınması (baseline)
 
 ## Faz 3 — U-Net Eğitimi (1–1,5 hafta)
 
 - [x] PyTorch `Dataset` / `DataLoader` sınıflarının yazılması (`src/dataset.py`)
 - [x] albumentations ile veri artırma hattının kurulması
-- [ ] segmentation-models-pytorch ile ResNet34 encoder'lı U-Net tanımlanması (`src/unet.py`)
-- [ ] Kayıp fonksiyonunun seçilmesi (ör. BCE + Dice)
+- [x] segmentation-models-pytorch ile ResNet34 encoder'lı U-Net tanımlanması (`src/unet.py`)
+- [x] Kayıp fonksiyonunun seçilmesi (ör. BCE + Dice)
 - [ ] Colab defterinde eğitim döngüsünün kurulması (`notebooks/`)
 - [ ] Loss ve IoU değerlerinin epoch bazında kaydedilmesi
 - [ ] En iyi doğrulama skoruna sahip modelin `models/` altına kaydedilmesi (Colab'dan Drive'a yedeklenmesi ve demo bilgisayarına kopyalanması)
