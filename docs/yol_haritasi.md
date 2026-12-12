@@ -63,9 +63,9 @@ E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı — fazlar ve yapılacakla
 - [x] Kayıp fonksiyonunun seçilmesi (ör. BCE + Dice)
 - [x] Colab defterinde eğitim döngüsünün kurulması (`src/train.py`, kaldığı yerden devam eder) (`notebooks/`)
 - [x] Loss ve IoU değerlerinin epoch bazında kaydedilmesi
-- [ ] En iyi doğrulama skoruna sahip modelin `models/` altına kaydedilmesi (Colab'dan Drive'a yedeklenmesi ve demo bilgisayarına kopyalanması)
+- [x] En iyi doğrulama skoruna sahip modelin `models/` altına kaydedilmesi (Colab'dan Drive'a yedeklenmesi ve demo bilgisayarına kopyalanması)
 - [ ] Hiperparametrelerin (öğrenme oranı, batch size, görüntü boyutu, epoch) kayıt altına alınması
-- [ ] Eğitim grafiklerinin `results/grafikler/` klasörüne kaydedilmesi
+- [x] Eğitim grafiklerinin `results/grafikler/` klasörüne kaydedilmesi
 
 ## Faz 4 — Son İşlem (2–3 gün)
 
