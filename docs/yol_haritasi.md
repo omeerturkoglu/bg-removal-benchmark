@@ -27,11 +27,12 @@ E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı — fazlar ve yapılacakla
 - [x] Gizlilik kontrolü (commit e-postası noreply, gizli dosyalar `.gitignore`'da)
 - [x] Rollerin paylaşılması (Kişi A: İbrahim Emir Çınkır, Kişi B: Ömer Türkoğlu)
 - [x] README'deki agent hazırlık talimatları bölümünün silinmesi
-- [ ] İbrahim'in GitHub collaborator davetini kabul etmesi
+- [x] İbrahim'in GitHub collaborator davetini kabul etmesi
 - [ ] Her iki ekip üyesinin yerelde sanal ortam (`venv`) kurması
 - [ ] `pip install -r requirements.txt` ile bağımlılıkların kurulması
 - [ ] Google Colab'da GPU'lu çalışma ortamının hazırlanması (Drive bağlantısı, repo klonlama)
-- [ ] Kod stili ve branch/commit kurallarının belirlenmesi
+- [x] Branch kuralı: herkes kendi branch'inde çalışır (`Omer`, `Emir`), `main`'e doğrudan commit atılmaz; işler Pull Request ile `main`'e birleştirilir
+- [ ] Kod stili kurallarının belirlenmesi
 
 ## Faz 1 — GrabCut (2–3 gün)
 
