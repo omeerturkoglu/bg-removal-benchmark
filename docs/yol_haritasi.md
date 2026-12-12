@@ -61,8 +61,8 @@ E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı — fazlar ve yapılacakla
 - [x] albumentations ile veri artırma hattının kurulması
 - [x] segmentation-models-pytorch ile ResNet34 encoder'lı U-Net tanımlanması (`src/unet.py`)
 - [x] Kayıp fonksiyonunun seçilmesi (ör. BCE + Dice)
-- [ ] Colab defterinde eğitim döngüsünün kurulması (`notebooks/`)
-- [ ] Loss ve IoU değerlerinin epoch bazında kaydedilmesi
+- [x] Colab defterinde eğitim döngüsünün kurulması (`src/train.py`, kaldığı yerden devam eder) (`notebooks/`)
+- [x] Loss ve IoU değerlerinin epoch bazında kaydedilmesi
 - [ ] En iyi doğrulama skoruna sahip modelin `models/` altına kaydedilmesi (Colab'dan Drive'a yedeklenmesi ve demo bilgisayarına kopyalanması)
 - [ ] Hiperparametrelerin (öğrenme oranı, batch size, görüntü boyutu, epoch) kayıt altına alınması
 - [ ] Eğitim grafiklerinin `results/grafikler/` klasörüne kaydedilmesi
