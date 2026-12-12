@@ -1,7 +1,9 @@
 # ---- dataset.py: DUTS veri seti, train/val ayrımı ve veri artırma ----
 # U-Net eğitimi ve testi bu dosyadaki sınıf/fonksiyonlarla veri okur.
-# Kararlar (bkz. Colab 1.2): görüntüler 320x320'ye getirilir, maskeler 0.5 eşiğiyle ikiliye çevrilir.
-# Maske önce yumuşak (0-1) haliyle döndürülür/boyutlanır, EN SON ikiliye çevrilir (bkz. Colab 1.3: tırtıklı kenar).
+# Kararlar (bkz. Colab 1.2): görüntüler 320x320'ye getirilir.
+# Maske kenarları YUMUŞAK kalır (0-1 arası geçiş): DUTS maskelerindeki gri kenarlar atılmaz, model de
+# yumuşak kenar üretmeyi öğrenir. İstenirse soft_edges=False ile 0.5 eşiğinde ikili maske alınır.
+# Maske doğrusal interpolasyonla döndürülür/boyutlanır (bkz. Colab 1.3: tırtıklı kenar).
 from pathlib import Path
 import random
 
@@ -52,11 +54,12 @@ def get_val_transform(size=IMG_SIZE):
 # ---- 3. Dataset sınıfı ----
 # Görüntü ve maskeyi aynı isimle eşleştirir (ILSVRC..._0004.jpg <-> ILSVRC..._0004.png).
 class SegmentationDataset(Dataset):
-    def __init__(self, img_dir, mask_dir, ids, transform):
+    def __init__(self, img_dir, mask_dir, ids, transform, soft_edges=True):
         self.img_dir = Path(img_dir)
         self.mask_dir = Path(mask_dir)
         self.ids = ids
         self.transform = transform
+        self.soft_edges = soft_edges        # True: kenarda 0-1 yumuşak geçiş, False: sadece 0/1
 
     def __len__(self):
         return len(self.ids)
@@ -66,26 +69,28 @@ class SegmentationDataset(Dataset):
         img = cv2.imread(str(self.img_dir / f"{name}.jpg"))
         img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)                 # OpenCV BGR okur, model RGB bekler
         mask = cv2.imread(str(self.mask_dir / f"{name}.png"), cv2.IMREAD_GRAYSCALE)
-        mask = mask.astype(np.float32) / 255.0                     # 0-255 -> 0-1 (henüz ikili DEĞİL)
+        mask = mask.astype(np.float32) / 255.0                     # 0-255 -> 0-1, gri kenarlar korunur
 
         out = self.transform(image=img, mask=mask)                 # Görüntü ve maskeye aynı dönüşüm
-        mask = (out["mask"] > 0.5).float()                        # İkiliye çevirme en sonda: düz kenar
+        mask = out["mask"].clamp(0, 1)
+        if not self.soft_edges:
+            mask = (mask > 0.5).float()                            # İkili isteniyorsa en sonda çevir
         return out["image"], mask.unsqueeze(0)                    # (3,H,W) ve (1,H,W)
 
 
 # ---- 4. Kısayol: DUTS-TR'den train ve val dataset'lerini tek seferde kur ----
-def get_duts_datasets(root="data/raw", size=IMG_SIZE):
+def get_duts_datasets(root="data/raw", size=IMG_SIZE, soft_edges=True):
     img_dir = Path(root) / "DUTS-TR" / "DUTS-TR-Image"
     mask_dir = Path(root) / "DUTS-TR" / "DUTS-TR-Mask"
     train_ids, val_ids = train_val_split(img_dir)
-    train_ds = SegmentationDataset(img_dir, mask_dir, train_ids, get_train_transform(size))
-    val_ds = SegmentationDataset(img_dir, mask_dir, val_ids, get_val_transform(size))
+    train_ds = SegmentationDataset(img_dir, mask_dir, train_ids, get_train_transform(size), soft_edges)
+    val_ds = SegmentationDataset(img_dir, mask_dir, val_ids, get_val_transform(size), soft_edges)
     return train_ds, val_ds
 
 
 # DUTS-TE: eğitimde hiç kullanılmaz, sadece en sonda test için
-def get_duts_test_dataset(root="data/raw", size=IMG_SIZE):
+def get_duts_test_dataset(root="data/raw", size=IMG_SIZE, soft_edges=True):
     img_dir = Path(root) / "DUTS-TE" / "DUTS-TE-Image"
     mask_dir = Path(root) / "DUTS-TE" / "DUTS-TE-Mask"
     ids = sorted(p.stem for p in img_dir.glob("*.jpg"))
-    return SegmentationDataset(img_dir, mask_dir, ids, get_val_transform(size))
+    return SegmentationDataset(img_dir, mask_dir, ids, get_val_transform(size), soft_edges)
