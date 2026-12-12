@@ -1,6 +1,7 @@
 # ---- dataset.py: DUTS veri seti, train/val ayrımı ve veri artırma ----
 # U-Net eğitimi ve testi bu dosyadaki sınıf/fonksiyonlarla veri okur.
-# Kararlar (bkz. Colab 1.2): görüntüler 320x320'ye getirilir, maskeler >127 eşiğiyle ikiliye çevrilir.
+# Kararlar (bkz. Colab 1.2): görüntüler 320x320'ye getirilir, maskeler 0.5 eşiğiyle ikiliye çevrilir.
+# Maske önce yumuşak (0-1) haliyle döndürülür/boyutlanır, EN SON ikiliye çevrilir (bkz. Colab 1.3: tırtıklı kenar).
 from pathlib import Path
 import random
 
@@ -28,10 +29,11 @@ def train_val_split(img_dir, val_ratio=0.1, seed=42):
 # Sadece eğitimde: model aynı görüntüyü her epoch biraz farklı görür, ezberlemesi zorlaşır.
 def get_train_transform(size=IMG_SIZE):
     return A.Compose([
-        A.Resize(size, size),
+        A.Resize(size, size, mask_interpolation=cv2.INTER_LINEAR),  # Maske kenarı da yumuşak boyutlansın
         A.HorizontalFlip(p=0.5),                                   # Ürün aynada da aynı ürün
         A.Affine(scale=(0.9, 1.1), translate_percent=(-0.05, 0.05),
-                 rotate=(-15, 15), p=0.5),                         # Hafif kaydır / döndür / yakınlaştır
+                 rotate=(-15, 15), mask_interpolation=cv2.INTER_LINEAR,
+                 p=0.5),                                           # Hafif kaydır / döndür / yakınlaştır
         A.RandomBrightnessContrast(p=0.3),                         # Farklı ışık koşulları
         A.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD),
         ToTensorV2(),
@@ -41,7 +43,7 @@ def get_train_transform(size=IMG_SIZE):
 # Doğrulama ve testte artırma yok: sadece boyutlandır + normalize et
 def get_val_transform(size=IMG_SIZE):
     return A.Compose([
-        A.Resize(size, size),
+        A.Resize(size, size, mask_interpolation=cv2.INTER_LINEAR),
         A.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD),
         ToTensorV2(),
     ])
@@ -64,10 +66,11 @@ class SegmentationDataset(Dataset):
         img = cv2.imread(str(self.img_dir / f"{name}.jpg"))
         img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)                 # OpenCV BGR okur, model RGB bekler
         mask = cv2.imread(str(self.mask_dir / f"{name}.png"), cv2.IMREAD_GRAYSCALE)
-        mask = (mask > 127).astype(np.float32)                     # 0-255 gri tonlu -> 0/1 ikili
+        mask = mask.astype(np.float32) / 255.0                     # 0-255 -> 0-1 (henüz ikili DEĞİL)
 
         out = self.transform(image=img, mask=mask)                 # Görüntü ve maskeye aynı dönüşüm
-        return out["image"], out["mask"].unsqueeze(0)             # (3,H,W) ve (1,H,W)
+        mask = (out["mask"] > 0.5).float()                        # İkiliye çevirme en sonda: düz kenar
+        return out["image"], mask.unsqueeze(0)                    # (3,H,W) ve (1,H,W)
 
 
 # ---- 4. Kısayol: DUTS-TR'den train ve val dataset'lerini tek seferde kur ----
