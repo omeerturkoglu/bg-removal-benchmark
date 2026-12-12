@@ -48,7 +48,7 @@ E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı — fazlar ve yapılacakla
 
 - [ ] DUTS-TR / DUTS-TE veri setinin indirilip `data/raw/` altına yerleştirilmesi
 - [ ] Veri setinin ön işlenmesi (yeniden boyutlandırma, maske ikilileştirme) → `data/processed/`
-- [ ] Eğitim / doğrulama ayrımının yapılması
+- [x] Eğitim / doğrulama ayrımının yapılması (DUTS-TR: %90 train / %10 val, seed=42)
 - [ ] 50–100 adet e-ticaret ürün fotoğrafının toplanması (ayakkabı, çanta, saat, kozmetik, elektronik vb.)
 - [ ] Ürün fotoğraflarının CVAT veya Label Studio ile etiketlenmesi → `data/ecommerce_test/`
 - [ ] Metrik fonksiyonlarının yazılması (`src/metrics.py`): IoU, Dice/F1, MAE, çıkarım süresi
@@ -57,8 +57,8 @@ E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı — fazlar ve yapılacakla
 
 ## Faz 3 — U-Net Eğitimi (1–1,5 hafta)
 
-- [ ] PyTorch `Dataset` / `DataLoader` sınıflarının yazılması (`src/dataset.py`)
-- [ ] albumentations ile veri artırma hattının kurulması
+- [x] PyTorch `Dataset` / `DataLoader` sınıflarının yazılması (`src/dataset.py`)
+- [x] albumentations ile veri artırma hattının kurulması
 - [ ] segmentation-models-pytorch ile ResNet34 encoder'lı U-Net tanımlanması (`src/unet.py`)
 - [ ] Kayıp fonksiyonunun seçilmesi (ör. BCE + Dice)
 - [ ] Colab defterinde eğitim döngüsünün kurulması (`notebooks/`)
