@@ -4,6 +4,14 @@ data/raw/*
 data/processed/*
 !data/processed/.gitkeep
 
+# --- E-ticaret test seti: görseller CC lisanslı, public repoda paylaşılmaz (Drive ile paylaşılır) ---
+# Sadece kaynaklar.csv (kaynak + lisans listesi) repoya girer.
+data/ecommerce_test/candidates/
+data/ecommerce_test/images/*
+!data/ecommerce_test/images/.gitkeep
+data/ecommerce_test/masks/*
+!data/ecommerce_test/masks/.gitkeep
+
 # --- Model ağırlıkları ---
 models/**/*.pth
 models/**/*.pt
