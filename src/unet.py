@@ -1,5 +1,8 @@
 # ---- unet.py: U-Net modeli, kayıp fonksiyonu ve tahmin ----
 # Eğitim (Colab) ve web uygulaması aynı dosyayı kullanır: model ve ön işleme iki yerde birebir aynı olur.
+import time
+from pathlib import Path
+
 import cv2
 import numpy as np
 import segmentation_models_pytorch as smp
@@ -8,6 +11,8 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from src.dataset import IMG_SIZE, get_val_transform
+from src.image_io import load_image
+from src.result import BackgroundRemovalResult
 
 
 # ---- 1. Model ----
@@ -65,3 +70,45 @@ def predict(model, img_rgb, device="cpu", size=IMG_SIZE):
     x = get_val_transform(size)(image=img_rgb)["image"].unsqueeze(0).to(device)   # Eğitimle aynı ön işleme
     prob = torch.sigmoid(model(x))[0, 0].cpu().numpy()
     return cv2.resize(prob, (w, h), interpolation=cv2.INTER_LINEAR)                # Orijinal boyuta yumuşak büyüt
+
+
+# ---- 6. Web sitesi için: GrabCut ile aynı biçimde cevap ----
+# U-Net kendi akışıyla çalışır (Emir'in ön/son işlemi uygulanmaz). Sadece sonuç, sitenin iki yöntemi
+# yan yana gösterebilmesi için ortak tipe (BackgroundRemovalResult, src/result.py) sarılır.
+_MODEL_CACHE = {}
+
+
+def get_model(model_path="models/best.pth", device=None):
+    device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    key = (str(model_path), device)
+    if key not in _MODEL_CACHE:                                     # Model sadece ilk çağrıda yüklenir
+        if not Path(model_path).exists():
+            raise FileNotFoundError(f"U-Net ağırlığı bulunamadı: {model_path} "
+                                    "(Drive'daki best.pth dosyasını models/ klasörüne kopyalayın)")
+        _MODEL_CACHE[key] = load_unet(model_path, device)
+    return _MODEL_CACHE[key], device
+
+
+def remove_background(source, model_path="models/best.pth", device=None):
+    model, device = get_model(model_path, device)
+    t0 = time.perf_counter()
+    bgr, in_alpha = load_image(source)                              # Yol / bayt / dizi okuma (ön işlem değil)
+    rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+    t1 = time.perf_counter()
+
+    prob = predict(model, rgb, device)                              # 320 px + ImageNet normalizasyonu modelin içinde
+    t2 = time.perf_counter()
+
+    alpha = (prob * 255).astype(np.uint8)                           # Modelin kendi yumuşak kenarı
+    mask = np.where(prob > 0.5, 255, 0).astype(np.uint8)            # Metrikler için ikili maske
+    if in_alpha is not None:                                        # Girdide şeffaf olan yer şeffaf kalsın
+        alpha = np.minimum(alpha, in_alpha)
+        mask = np.where(in_alpha >= 10, mask, 0).astype(np.uint8)
+    t3 = time.perf_counter()
+
+    return BackgroundRemovalResult(
+        method="unet", image_bgr=bgr, alpha=alpha, mask=mask, raw_mask=mask.copy(),  # Son işlem yok
+        timings_ms={"preprocess": (t1 - t0) * 1000, "segmentation": (t2 - t1) * 1000,
+                    "postprocess": (t3 - t2) * 1000, "total": (t3 - t0) * 1000},
+        info={"model": str(model_path), "device": device},
+    )
