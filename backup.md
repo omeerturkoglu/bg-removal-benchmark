@@ -3,7 +3,7 @@
 > **Bu dosya kimin için?** Projeyi sıfırdan yeniden kuracak bir insan veya **AI agent** için.
 > Bu dosyayı baştan sona okuyan biri; hangi dosyanın **neden** var olduğunu, hangi kararın **neden** alındığını ve projenin **birebir aynı** halinin nasıl üretileceğini öğrenir.
 >
-> **Son güncelleme:** 2026-12-08
+> **Son güncelleme:** 2026-12-13
 > **Proje:** E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı (Görüntü İşleme dersi, TNKÜ Bilgisayar Mühendisliği 4. sınıf)
 > **Ekip:** Ömer Türkoğlu (2230656021) / İbrahim Emir Çınkır (2220656008)
 
@@ -28,7 +28,7 @@ Bu kurallar README'den ve ekibin sohbet sırasında verdiği talimatlardan gelir
 
 | ❌ Yasak | Neden |
 |---|---|
-| Hiçbir kaynak kod yazılmaz: `.py`, `.ipynb`, fonksiyon/sınıf iskeleti dahi yok | Hazırlık aşaması sadece iskelet ve dokümantasyondur. Kodu ekip kendisi yazacak (ders ödevi). |
+| Ekip açıkça istemedikçe kaynak kod yazılmaz (`.py`, `.ipynb`) | Hazırlık aşaması (Adım 1–7) sadece iskelet ve dokümantasyondu. Adım 8'de ekip GrabCut modülünün yazılmasını açıkça istedi; diğer modüller (U-Net, metrikler, arayüz) için ayrıca istenmesi gerekir. |
 | Model, veri seti veya görsel **indirilmez**; eğitim başlatılmaz | Veri büyük, lisansı kısıtlı ve indirme işini ekip kendisi yapacak. Sadece **nereden/nasıl** indirileceği yazılır. |
 | `pip install` veya başka paket kurulumu yapılmaz | Ortam kurulumu ekibin kendi makinesinde / Colab'da yapılacak. |
 | GitHub'a **ekip açıkça istemedikçe push yapılmaz** | README'ye göre push'u ekip yapar. Adım 6'da ekip açıkça istediği için repo oluşturulup push yapıldı. |
@@ -151,6 +151,25 @@ Kullanıcının sorusu: "Hocaya modellerin başarılı çalıştığını ve ç�
 | README'den "AGENT İÇİN HAZIRLIK TALİMATLARI" bölümü ve "// Şimdilik Veri Seti'ni atlamanı istiyorum..." notu silindi. | Hazırlık bitti; bölüm "hazırlık bitince silinecek" diyordu, ekip onay verdi. Not da artık geçersizdi (veri seti dokümanı yazıldı). |
 | `docs/yol_haritasi.md` Faz 0'da tamamlananlar işaretlendi. | Gerçek durumu yansıtması için. |
 
+### Adım 8 — GrabCut modülü (`Emir` dalında)
+
+Kullanıcı (İbrahim Emir) GrabCut kısmının yazılmasını istedi: "PNG veya JPEG alsın, arka planı silinmiş halini versin; gerekiyorsa önce ön işlem, sonra son işlem yapsın; tamamen modüler olsun ve nasıl bağlanacağı README'ye yazılsın." Karşılaştırma için bir web sitesi yapılacak ama site bu adımın kapsamında değil. Çalışma `Emir` dalında yapıldı, `main`'e birleştirilmedi.
+
+| Ne yapıldı | Neden |
+|---|---|
+| **Kapsam kararı:** Proje artık yalnızca e-ticaret ürünleriyle sınırlı değil, **genel arka plan kaldırma**. README ve diğer dokümanlardaki "ürün" vurgusu bu adımda henüz değiştirilmedi. | Kullanıcının kararı. GrabCut sınıftan bağımsız çalıştığı için kod tarafında fark yok. |
+| Kod dosyalara bölündü: `src/image_io.py`, `src/preprocess.py`, `src/postprocess.py`, `src/result.py`, `src/grabcut.py`, `src/__init__.py`. | Modülerlik: okuma/kompozisyon, son işlem ve sonuç tipi yöntemden bağımsızdır; U-Net de aynı dosyaları kullanabilir. Tek `grabcut.py` dosyası buna izin vermezdi. |
+| Tüm yöntemler için ortak sonuç tipi `BackgroundRemovalResult` (`.rgba`, `.on_color()`, `.to_bytes()`, `.save()`, `.mask`, `.raw_mask`, `.timings_ms`). | Web sitesi hangi yöntemin çalıştığını bilmeden sonuçları yan yana gösterebilsin; metrikler ve "son işlem öncesi/sonrası" karşılaştırması aynı alanlardan yapılsın. |
+| Girdi olarak yol, bayt, NumPy dizisi ve PIL.Image kabul edildi. NumPy için varsayılan kanal düzeni **RGB**; dışarı verilen her görüntü RGB/RGBA. | Web yüklemeleri bayt, Gradio NumPy RGB, OpenCV BGR verir. Tek giriş noktası kanal karışıklığını önler. |
+| Dosyalar `np.fromfile` + `cv2.imdecode` ile okunur; alfa yoksa `IMREAD_COLOR` ile tekrar çözülür. | `cv2.imread` Windows'ta Türkçe karakterli yolları okuyamaz. `IMREAD_COLOR` EXIF yönünü uygular ve gri / 16-bit görüntüleri 8-bit BGR'ye çevirir. |
+| **Ön işlem:** uzun kenar 640 px'e küçültme (`INTER_AREA`), bilateral filtre, girdi PNG'nin şeffaf alanlarını beyaza düzleştirip kesin arka plan yapma. | GrabCut büyük görüntülerde çok yavaş. Bilateral filtre kenarları koruyarak dokuyu azaltır, GMM daha temiz öğrenir. Şeffaf alanlar zaten arka plandır. |
+| GrabCut `GC_INIT_WITH_MASK` ile çağrıldı (maske dikdörtgenden kuruluyor), otomatik dikdörtgen kenarlardan %5 pay, 5 iterasyon, `cv2.setRNGSeed(0)`. | Mask modu dikdörtgen + kullanıcı fırça ipuçlarını + şeffaf alanları tek yoldan birleştirir. Sabit tohum benchmark sonuçlarını tekrarlanabilir yapar. |
+| **Son işlem:** açma → kapama (çekirdek kısa kenarla orantılı) → en büyük bileşenin %15'inden küçük parçaları atma → nesne alanının %1'inden küçük delikleri doldurma → doğrusal büyütme + eşik → Gaussian ile kenar yumuşatma. | Sadece en büyük bileşeni tutmak birden fazla nesneli görüntüleri bozardı. Büyük delikler (çanta sapı içi) gerçek arka plan olabilir. Guided filter `opencv-contrib` gerektirdiği için eklenmedi. |
+| Komut satırı: `python -m src.grabcut girdi -o cikti [--bg] [--rect] [--save-mask] ...`, klasör girdisi destekli. | Toplu işlem ve hızlı deneme için. |
+| README'ye "GrabCut Modülü — Kullanım ve Entegrasyon" bölümü eklendi (Python, komut satırı, girdi/çıktı sözleşmesi, FastAPI ve Gradio örnekleri, U-Net'in aynı yapıya bağlanması, ayarlar, sınırlılıklar). | Kullanıcı istedi; web sitesini yapacak kişi yalnızca bu bölümü okuyarak bağlayabilmeli. |
+| Test: proje dışında (geçici klasörde) üretilen sentetik görüntülerle yol, bayt, NumPy RGB/BGR, PIL, gri, float, 16-bit, şeffaf PNG, EXIF yönlü JPEG, Türkçe karakterli yol, kullanıcı dikdörtgeni, fırça ipucu, hatalı girdiler ve komut satırı denendi; IoU ≈ 0,99, 640 px'te görüntü başına ~1 sn (CPU). Test görselleri ve test scripti repoya eklenmedi. | Repoda henüz gerçek veri yok; gerçek fotoğraf testi ekipte kaldı. |
+| `docs/yol_haritasi.md` (Faz 1 ve 4) ve `docs/gorev_dagilimi.md` (Görev 1–2 → Devam) güncellendi. | Gerçek durumu yansıtması için. |
+
 > ⚠️ **Gelecek için gizlilik notu:** `data/ecommerce_test/images/` içine kendi çektiğiniz fotoğraflar konacak ve bu klasör git'e dahil. Telefon fotoğraflarında **EXIF konum (GPS) bilgisi** olabilir; public repoya eklemeden önce EXIF verisi temizlenmeli. Lisansı paylaşıma izin vermeyen görseller de eklenmemeli.
 
 ---
@@ -180,7 +199,13 @@ Kullanıcının sorusu: "Hocaya modellerin başarılı çalıştığını ve ç�
 │       └── masks/
 │           └── .gitkeep
 ├── src/
-│   └── .gitkeep
+│   ├── .gitkeep
+│   ├── __init__.py               ← Adım 8 (kod; Ek A'da yok, git'te)
+│   ├── image_io.py
+│   ├── preprocess.py
+│   ├── postprocess.py
+│   ├── result.py
+│   └── grabcut.py
 ├── notebooks/
 │   └── .gitkeep
 ├── models/
@@ -241,7 +266,7 @@ app/.gitkeep
 
 ## 5. Doğrulama Kontrol Listesi
 
-- [ ] Projede hiç `.py` veya `.ipynb` dosyası yok
+- [ ] Projedeki `.py` dosyaları yalnızca Bölüm 4.1'de listelenenler (`.ipynb` yok)
 - [ ] `data/raw/` ve `data/processed/` içinde `.gitkeep` dışında git'e eklenen dosya yok (`git status` ile kontrol)
 - [ ] Bölüm 4.2'deki 13 `.gitkeep` dosyasının hepsi var
 - [ ] Ek A'daki her dosya birebir aynı (gerekirse `diff` ile karşılaştır)
@@ -262,6 +287,7 @@ app/.gitkeep
 - Commit 2: `docs: veri seti, veri gereksinimleri, arayüz planı ve backup.md` → Adım 2–6.
 - Commit 3: `docs: rolleri isimlendir, README'den hazırlık talimatlarını kaldır` → Adım 7.
 - Collaborator: `vaard963` (write).
+- Dal `Emir`: Adım 8 (GrabCut modülü) bu dalda; ekip istemedikçe `main`'e birleştirilmez.
 - **Sıfırdan kurulumda:** Önce `git config user.email` ile noreply adresini ayarla, sonra tüm dosyaları tek commit ile kaydet. Commit hash'leri doğal olarak farklı olacaktır.
 - **Push'u sadece ekip açıkça isterse yap.** Uzak repo zaten varsa yeniden oluşturma.
 
@@ -272,7 +298,9 @@ app/.gitkeep
 - İbrahim'in collaborator davetini kabul etmesi.
 - Her iki üyenin yerel ortam kurulumu (`venv` + `pip install -r requirements.txt`) ve Colab GPU kontrolü.
 - Branch / commit / PR kurallarının belirlenmesi.
-- Kod aşamasında AI asistanının rolü (rehber mi, birlikte yazma mı) — hocanın AI kullanım kuralına göre karar verilecek.
+- Kod aşamasında AI asistanının rolü — GrabCut modülünü (Adım 8) ekibin isteğiyle AI yazdı; hocanın AI kullanım kuralına uygunluğu ekipçe kontrol edilmeli.
+- Dokümanlardaki "e-ticaret ürünleri" kapsamının "genel arka plan kaldırma" olarak güncellenmesi (Adım 8 kapsam kararı).
+- GrabCut'ın gerçek fotoğraflarla test edilmesi ve `results/ornek_ciktilar/` için ilk önce/sonra görselleri.
 - Kendi test seti fotoğraflarının public repoya eklenmeden önce EXIF (konum) verisinin temizlenmesi.
 - DUTS'un indirilmesi, kendi test setinin çekilmesi ve etiketlenmesi (`data_requirements.txt`).
 
@@ -417,8 +445,9 @@ background-removal/
 │   └── ecommerce_test/   # Kendi e-ticaret test setimiz
 │       ├── images/       #   Ürün fotoğrafları
 │       └── masks/        #   Aynı adlı ikili maskeler (demoda metrik göstermek için de kullanılır)
-├── src/                  # Kaynak kodlar (geliştirme aşamasında eklenecek)
-│                         #   grabcut.py, unet.py, postprocess.py, metrics.py, dataset.py
+├── src/                  # Kaynak kodlar (bkz. "GrabCut Modülü — Kullanım ve Entegrasyon")
+│                         #   Hazır: image_io.py, preprocess.py, postprocess.py, result.py, grabcut.py
+│                         #   Eklenecek: unet.py, metrics.py, dataset.py
 ├── notebooks/            # Colab eğitim ve deney defterleri
 ├── models/               # Eğitilmiş model ağırlıkları (git'e eklenmez — demo bilgisayarına elle kopyalanır)
 ├── results/
@@ -483,13 +512,186 @@ background-removal/
 
 ## 🚀 Kurulum ve Kullanım
 
-> Bu bölüm geliştirme tamamlandığında doldurulacaktır.
-
 ```bash
-git clone <repo-url>
-cd background-removal
+git clone https://github.com/omeerturkoglu/bg-removal-benchmark.git
+cd bg-removal-benchmark
 pip install -r requirements.txt
 ```
+
+> GrabCut modülü yalnızca `opencv-python` ve `numpy` ister. Tüm komutlar ve `import`'lar **proje kök klasöründen** çalıştırılmalıdır (`from src.grabcut import ...`).
+
+---
+
+## ✂️ GrabCut Modülü — Kullanım ve Entegrasyon
+
+Resim alır, arka planı silinmiş resim verir. Web sitesi, Gradio, Flask/FastAPI, Colab defteri veya komut satırından aynı şekilde çağrılır. Arayüz kodu modelin içine, model kodu arayüzün içine girmez.
+
+### Dosyalar
+
+| Dosya | Görevi | Kim kullanır? |
+|---|---|---|
+| `src/image_io.py` | Her türlü girdiyi okur (yol, bayt, NumPy, PIL), RGBA / düz renk kompozisyon, PNG/JPG kodlama | Tüm yöntemler + web sitesi |
+| `src/preprocess.py` | Ön işlem: küçültme (uzun kenar 640 px), bilateral filtre, şeffaf girdiyi kesin arka plan yapma | GrabCut |
+| `src/grabcut.py` | `segment()` (sadece GrabCut), `remove_background()` (uçtan uca), komut satırı | Web sitesi |
+| `src/postprocess.py` | Son işlem: açma/kapama, küçük parçaları atma, küçük delik doldurma, büyütme, kenar yumuşatma | GrabCut **ve U-Net** (yöntemden bağımsız) |
+| `src/result.py` | Ortak sonuç tipi `BackgroundRemovalResult` | Tüm yöntemler + web sitesi |
+
+### İşlem hattı
+
+```
+girdi (JPG/PNG yolu, dosya baytları, NumPy, PIL)
+  → load_image      : BGR'ye çevir, EXIF yönünü uygula, (varsa) alfa kanalını ayır
+  → ÖN İŞLEM        : uzun kenarı 640 px'e küçült → bilateral filtre → şeffaf alanları "kesin arka plan" yap
+  → cv2.grabCut     : dikdörtgen (varsayılan: kenarlardan %5 pay) + isteğe bağlı fırça ipuçları, 5 iterasyon
+  → SON İŞLEM       : açma → kapama → küçük parçaları at → küçük delikleri doldur
+  → orijinal boyuta büyüt → kenarı yumuşat (feather) → alfa kanalı
+  → BackgroundRemovalResult  (.rgba / .on_color() / .to_bytes() / .save())
+```
+
+### 1) Python'dan kullanım
+
+```python
+from src.grabcut import remove_background
+
+sonuc = remove_background("foto.jpg")          # yol, bayt, NumPy dizisi veya PIL.Image olabilir
+
+sonuc.save("foto_seffaf.png")                  # şeffaf arka plan (PNG)
+sonuc.save("foto_beyaz.jpg", background="white")  # beyaz arka plan ("#RRGGBB" de olur)
+
+png_bayt = sonuc.to_bytes()                    # web yanıtı için PNG baytları
+rgba     = sonuc.rgba                          # (H, W, 4) RGBA uint8 NumPy dizisi
+maske    = sonuc.mask                          # (H, W) uint8, 0/255 → metrik hesabı için
+print(sonuc.timings_ms)                        # {'preprocess', 'segmentation', 'postprocess', 'total'} ms
+```
+
+### 2) Komut satırından kullanım
+
+```bash
+python -m src.grabcut foto.jpg                         # → foto_nobg.png (şeffaf)
+python -m src.grabcut foto.jpg -o cikti.jpg --bg white # beyaz arka plan
+python -m src.grabcut data/ecommerce_test/images -o results/grabcut --save-mask   # klasörün tamamı + maskeler
+python -m src.grabcut foto.jpg --rect 100,50,800,600   # kendi dikdörtgenin (x,y,genişlik,yükseklik)
+python -m src.grabcut --help                           # tüm seçenekler
+```
+
+### 3) Girdi / çıktı sözleşmesi
+
+| | Tip | Ayrıntı |
+|---|---|---|
+| **Girdi** | `str` / `Path` | JPG, PNG, BMP, WEBP, TIFF. Türkçe karakterli yollar desteklenir. |
+| | `bytes` | Web sitesine yüklenen dosyanın ham baytları (format otomatik anlaşılır). |
+| | `numpy.ndarray` | **Varsayılan kanal düzeni RGB** (Gradio / PIL / matplotlib). `cv2.imread` ile okuduysan `color_order="bgr"` ver. Gri, 16-bit ve float (0–1) diziler de kabul edilir. |
+| | `PIL.Image` | Her mod kabul edilir. |
+| | Şeffaf PNG | Şeffaf alanlar otomatik olarak arka plan sayılır, çıktıda da şeffaf kalır. |
+| **Çıktı** | `BackgroundRemovalResult` | Aşağıdaki alanlar. Dışarı verilen tüm görüntüler **RGB / RGBA** düzenindedir. |
+
+| Alan / metot | Döndürdüğü |
+|---|---|
+| `.rgba` | Şeffaf sonuç, `(H, W, 4)` RGBA `uint8` |
+| `.on_color("white")` | Düz renk arka planlı sonuç, `(H, W, 3)` RGB `uint8` |
+| `.to_bytes(background=None, ext=".png")` | Dosya baytları. `background=None` → şeffaf PNG |
+| `.save(yol, background=None)` / `.save_mask(yol, raw=False)` | Diske yazar |
+| `.mask` / `.raw_mask` | Son işlem **sonrası / öncesi** ikili maske, `(H, W)` `uint8` 0/255 |
+| `.alpha` | Kenarı yumuşatılmış alfa, `(H, W)` `uint8` 0–255 |
+| `.timings_ms` | Aşama süreleri ve toplam süre (ms) |
+| `.info` | Kullanılan dikdörtgen, işleme çözünürlüğü, iterasyon sayısı |
+
+> ⚠️ **Şeffaf çıktı her zaman PNG olmalı.** JPEG şeffaflığı desteklemez; `.jpg` ile kaydedilecekse `background=` verilmelidir. Maskeler de PNG kaydedilir (JPEG sıkıştırması maske kenarlarını bozar).
+
+Hatalı girdide (boş dosya, görüntü olmayan dosya, 8 px'ten küçük görüntü) `ValueError` türünden bir hata fırlatılır (`ImageReadError` da bunun alt sınıfıdır); web tarafında yakalanıp kullanıcıya mesaj gösterilmelidir.
+
+### 4) Web sitesine bağlama
+
+Web sitesi sadece **"bayt al → `remove_background` → bayt ver"** yapar. Örnek (FastAPI; Flask'ta da aynı mantık):
+
+```python
+from fastapi import FastAPI, UploadFile, Response
+from src.grabcut import remove_background
+
+app = FastAPI()
+
+@app.post("/remove-bg/grabcut")
+async def grabcut_endpoint(file: UploadFile, bg: str | None = None):
+    try:
+        sonuc = remove_background(await file.read())
+    except ValueError as e:
+        return Response(str(e), status_code=400)
+    return Response(sonuc.to_bytes(background=bg), media_type="image/png",
+                    headers={"X-Time-Ms": f"{sonuc.timings_ms['total']:.0f}"})
+```
+
+Gradio ile (görüntü NumPy RGB olarak gelir):
+
+```python
+import gradio as gr
+from src.grabcut import remove_background
+
+def calistir(img):                     # img: (H, W, 3) RGB
+    return remove_background(img).rgba # (H, W, 4) RGBA → Gradio şeffaf gösterir
+
+gr.Interface(calistir, gr.Image(type="numpy"), gr.Image(type="numpy", format="png")).launch()
+```
+
+**Kullanıcının dikdörtgen çizmesi / fırçayla düzeltme** (opsiyonel): arayüz bu bilgileri orijinal görüntü pikselleri cinsinden verir:
+
+```python
+remove_background(img, rect=(x, y, genislik, yukseklik))   # dikdörtgenin dışı kesin arka plan
+remove_background(img, sure_fg=on_plan_firca, sure_bg=arka_plan_firca)  # (H, W) bool maskeler
+```
+
+### 5) Karşılaştırma ekranı ve U-Net'in aynı yapıya bağlanması
+
+Karşılaştırma ekranının tek kodla çalışması için **her yöntem aynı şeyi döndürmelidir**: `BackgroundRemovalResult`. U-Net tarafı (`src/unet.py`) şunu yapmalıdır:
+
+1. Girdiyi `src.image_io.load_image(source)` ile okumak → `(bgr, alpha)`,
+2. Kendi modeliyle `(H, W)` `uint8` 0/255 maske üretmek,
+3. Aynı son işlemi uygulamak: `refine_mask` → `upscale_mask` → `feather_alpha` (`src/postprocess.py`),
+4. `BackgroundRemovalResult(method="unet", image_bgr=..., alpha=..., mask=..., raw_mask=..., timings_ms=...)` döndürmek.
+
+Böylece web sitesi yöntemleri bir sözlükte toplar:
+
+```python
+from src.grabcut import remove_background as grabcut
+# from src.unet import remove_background as unet      ← Ömer'in modülü hazır olunca
+
+YONTEMLER = {"GrabCut": grabcut}   # {"GrabCut": grabcut, "U-Net": unet, ...}
+sonuclar = {ad: f(girdi) for ad, f in YONTEMLER.items()}
+# her sonuç için: .rgba, .mask, .timings_ms["total"]  → yan yana göster
+```
+
+**Metrikler** (`src/metrics.py`, birlikte yazılacak) yalnızca `sonuc.mask` ile gerçek maskeyi (`data/ecommerce_test/masks/<ad>.png`) karşılaştırır; maskeler aynı boyutta ve 0/255'tir. Son işlemin etkisini ölçmek için `sonuc.raw_mask` kullanılır.
+
+### 6) Ayarlar
+
+```python
+from src.grabcut import remove_background, GrabCutConfig
+from src.preprocess import PreprocessConfig
+from src.postprocess import PostprocessConfig
+
+ayar = GrabCutConfig(
+    iterations=5,          # GrabCut iterasyonu
+    margin=0.05,           # otomatik dikdörtgen payı (kenarların %5'i)
+    seed=0,                # sabit tohum → aynı girdi her zaman aynı sonuç
+    preprocess=PreprocessConfig(max_side=640, denoise=True),
+    postprocess=PostprocessConfig(),   # None → son işlem kapalı ("önce/sonra" karşılaştırması için)
+)
+sonuc = remove_background("foto.jpg", config=ayar)
+```
+
+| Ayar | Varsayılan | Etkisi |
+|---|---|---|
+| `max_side` | 640 | İşleme çözünürlüğü. Büyütmek kaliteyi az artırır, süreyi çok artırır. Çıktı her zaman orijinal boyuttadır. |
+| `denoise` | `True` | Bilateral filtre; dokulu arka planlarda renk modelini temizler. |
+| `min_component_ratio` | 0.15 | En büyük parçanın %15'inden küçük kopuk parçalar silinir (birden fazla nesne korunur). |
+| `max_hole_ratio` | 0.01 | Nesne alanının %1'inden küçük delikler doldurulur; çanta sapı içi gibi büyük boşluklar korunur. |
+| `feather_sigma_ratio` | 0.0015 | Kenar yumuşatma miktarı; 0 → keskin kenar. |
+
+### 7) Bilinen sınırlılıklar (rapor / hata analizi için)
+
+- **Otomatik dikdörtgen**, nesnenin ortada olduğunu ve görüntü kenarına değmediğini varsayar. Nesne kenara taşıyorsa taşan kısım kesilir → `rect` veya fırça ipucu verilmelidir.
+- Nesne ile arka plan **renkleri benzerse** GrabCut (renk modeli) başarısız olur.
+- Saç, tüy, şeffaf cam gibi **yarı saydam** bölgeler ikili maskeyle tam ayrılamaz.
+- Hız: 640 px işleme çözünürlüğünde görüntü başına yaklaşık 1–2 sn (CPU). Sürenin çoğu `cv2.grabCut` çağrısıdır.
 
 ---
 
@@ -758,12 +960,15 @@ E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı — fazlar ve yapılacakla
 
 ## Faz 1 — GrabCut (2–3 gün)
 
-- [ ] Görüntü okuma/yazma yardımcılarının yazılması
-- [ ] Dikdörtgen tabanlı GrabCut uygulaması (`src/grabcut.py`)
-- [ ] Maskeden alfa kanalı üretilip şeffaf PNG (RGBA) kaydedilmesi
-- [ ] Beyaz / düz renk arka plan seçeneğinin eklenmesi
-- [ ] Dikdörtgenin otomatik belirlenmesi (ör. kenarlardan sabit pay) seçeneğinin denenmesi
-- [ ] Birkaç örnek ürün fotoğrafı üzerinde uçtan uca test
+- [x] Görüntü okuma/yazma yardımcılarının yazılması (`src/image_io.py`)
+- [x] Dikdörtgen tabanlı GrabCut uygulaması (`src/grabcut.py`)
+- [x] Ön işlem: küçültme, bilateral filtre, şeffaf girdi desteği (`src/preprocess.py`)
+- [x] Maskeden alfa kanalı üretilip şeffaf PNG (RGBA) kaydedilmesi
+- [x] Beyaz / düz renk arka plan seçeneğinin eklenmesi
+- [x] Dikdörtgenin otomatik belirlenmesi (kenarlardan %5 pay) + kullanıcı dikdörtgeni / fırça ipucu desteği
+- [x] Komut satırı arayüzü (`python -m src.grabcut`) ve README'ye entegrasyon rehberi
+- [x] Sentetik görüntülerle uçtan uca test (yol, bayt, NumPy, PIL, şeffaf PNG, EXIF, 16-bit girdiler)
+- [ ] Gerçek fotoğraflar üzerinde uçtan uca test
 - [ ] İlk önce/sonra görsellerinin `results/ornek_ciktilar/` klasörüne kaydedilmesi
 
 ## Faz 2 — Veri & Metrikler (3–4 gün)
@@ -791,10 +996,11 @@ E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı — fazlar ve yapılacakla
 
 ## Faz 4 — Son İşlem (2–3 gün)
 
-- [ ] Morfolojik açma / kapama uygulanması (`src/postprocess.py`)
-- [ ] En büyük bağlı bileşenin korunması
-- [ ] Gaussian blur / guided filter ile kenar yumuşatma
-- [ ] Son işlemin GrabCut ve U-Net maskelerine uygulanması
+- [x] Morfolojik açma / kapama uygulanması (`src/postprocess.py`)
+- [x] En büyük bağlı bileşenin korunması (+ ona yakın büyüklükteki bileşenler, küçük delik doldurma)
+- [x] Gaussian blur ile kenar yumuşatma (guided filter `opencv-contrib` gerektirdiği için eklenmedi)
+- [x] Son işlemin GrabCut maskelerine uygulanması
+- [ ] Son işlemin U-Net maskelerine uygulanması (fonksiyonlar hazır, U-Net modülü bekleniyor)
 - [ ] Son işlem öncesi/sonrası metrik ve görsel karşılaştırma
 
 ## Faz 5 — Arayüz (2–3 gün)
@@ -873,8 +1079,8 @@ E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı — fazlar ve yapılacakla
 
 | # | Görev | Sorumlu | İlgili Faz | Durum |
 |---|---|---|---|---|
-| 1 | GrabCut uygulaması | İbrahim Emir Çınkır | Faz 1 | Başlamadı |
-| 2 | Son işlem (post-processing) | İbrahim Emir Çınkır | Faz 4 | Başlamadı |
+| 1 | GrabCut uygulaması | İbrahim Emir Çınkır | Faz 1 | Devam (kod hazır, gerçek fotoğraf testi kaldı) |
+| 2 | Son işlem (post-processing) | İbrahim Emir Çınkır | Faz 4 | Devam (GrabCut'a uygulandı, U-Net bekleniyor) |
 | 3 | Gradio arayüzü | İbrahim Emir Çınkır | Faz 5 | Başlamadı |
 | 4 | Veri seti hazırlığı ve etiketleme | Ömer Türkoğlu | Faz 2 | Başlamadı |
 | 5 | U-Net eğitimi ve deneyleri | Ömer Türkoğlu | Faz 3 | Başlamadı |

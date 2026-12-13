@@ -123,8 +123,9 @@ background-removal/
 │   └── ecommerce_test/   # Kendi e-ticaret test setimiz
 │       ├── images/       #   Ürün fotoğrafları
 │       └── masks/        #   Aynı adlı ikili maskeler (demoda metrik göstermek için de kullanılır)
-├── src/                  # Kaynak kodlar (geliştirme aşamasında eklenecek)
-│                         #   grabcut.py, unet.py, postprocess.py, metrics.py, dataset.py
+├── src/                  # Kaynak kodlar (bkz. "GrabCut Modülü — Kullanım ve Entegrasyon")
+│                         #   Hazır: image_io.py, preprocess.py, postprocess.py, result.py, grabcut.py
+│                         #   Eklenecek: unet.py, metrics.py, dataset.py
 ├── notebooks/            # Colab eğitim ve deney defterleri
 ├── models/               # Eğitilmiş model ağırlıkları (git'e eklenmez — demo bilgisayarına elle kopyalanır)
 ├── results/
@@ -189,13 +190,186 @@ background-removal/
 
 ## 🚀 Kurulum ve Kullanım
 
-> Bu bölüm geliştirme tamamlandığında doldurulacaktır.
-
 ```bash
-git clone <repo-url>
-cd background-removal
+git clone https://github.com/omeerturkoglu/bg-removal-benchmark.git
+cd bg-removal-benchmark
 pip install -r requirements.txt
 ```
+
+> GrabCut modülü yalnızca `opencv-python` ve `numpy` ister. Tüm komutlar ve `import`'lar **proje kök klasöründen** çalıştırılmalıdır (`from src.grabcut import ...`).
+
+---
+
+## ✂️ GrabCut Modülü — Kullanım ve Entegrasyon
+
+Resim alır, arka planı silinmiş resim verir. Web sitesi, Gradio, Flask/FastAPI, Colab defteri veya komut satırından aynı şekilde çağrılır. Arayüz kodu modelin içine, model kodu arayüzün içine girmez.
+
+### Dosyalar
+
+| Dosya | Görevi | Kim kullanır? |
+|---|---|---|
+| `src/image_io.py` | Her türlü girdiyi okur (yol, bayt, NumPy, PIL), RGBA / düz renk kompozisyon, PNG/JPG kodlama | Tüm yöntemler + web sitesi |
+| `src/preprocess.py` | Ön işlem: küçültme (uzun kenar 640 px), bilateral filtre, şeffaf girdiyi kesin arka plan yapma | GrabCut |
+| `src/grabcut.py` | `segment()` (sadece GrabCut), `remove_background()` (uçtan uca), komut satırı | Web sitesi |
+| `src/postprocess.py` | Son işlem: açma/kapama, küçük parçaları atma, küçük delik doldurma, büyütme, kenar yumuşatma | GrabCut **ve U-Net** (yöntemden bağımsız) |
+| `src/result.py` | Ortak sonuç tipi `BackgroundRemovalResult` | Tüm yöntemler + web sitesi |
+
+### İşlem hattı
+
+```
+girdi (JPG/PNG yolu, dosya baytları, NumPy, PIL)
+  → load_image      : BGR'ye çevir, EXIF yönünü uygula, (varsa) alfa kanalını ayır
+  → ÖN İŞLEM        : uzun kenarı 640 px'e küçült → bilateral filtre → şeffaf alanları "kesin arka plan" yap
+  → cv2.grabCut     : dikdörtgen (varsayılan: kenarlardan %5 pay) + isteğe bağlı fırça ipuçları, 5 iterasyon
+  → SON İŞLEM       : açma → kapama → küçük parçaları at → küçük delikleri doldur
+  → orijinal boyuta büyüt → kenarı yumuşat (feather) → alfa kanalı
+  → BackgroundRemovalResult  (.rgba / .on_color() / .to_bytes() / .save())
+```
+
+### 1) Python'dan kullanım
+
+```python
+from src.grabcut import remove_background
+
+sonuc = remove_background("foto.jpg")          # yol, bayt, NumPy dizisi veya PIL.Image olabilir
+
+sonuc.save("foto_seffaf.png")                  # şeffaf arka plan (PNG)
+sonuc.save("foto_beyaz.jpg", background="white")  # beyaz arka plan ("#RRGGBB" de olur)
+
+png_bayt = sonuc.to_bytes()                    # web yanıtı için PNG baytları
+rgba     = sonuc.rgba                          # (H, W, 4) RGBA uint8 NumPy dizisi
+maske    = sonuc.mask                          # (H, W) uint8, 0/255 → metrik hesabı için
+print(sonuc.timings_ms)                        # {'preprocess', 'segmentation', 'postprocess', 'total'} ms
+```
+
+### 2) Komut satırından kullanım
+
+```bash
+python -m src.grabcut foto.jpg                         # → foto_nobg.png (şeffaf)
+python -m src.grabcut foto.jpg -o cikti.jpg --bg white # beyaz arka plan
+python -m src.grabcut data/ecommerce_test/images -o results/grabcut --save-mask   # klasörün tamamı + maskeler
+python -m src.grabcut foto.jpg --rect 100,50,800,600   # kendi dikdörtgenin (x,y,genişlik,yükseklik)
+python -m src.grabcut --help                           # tüm seçenekler
+```
+
+### 3) Girdi / çıktı sözleşmesi
+
+| | Tip | Ayrıntı |
+|---|---|---|
+| **Girdi** | `str` / `Path` | JPG, PNG, BMP, WEBP, TIFF. Türkçe karakterli yollar desteklenir. |
+| | `bytes` | Web sitesine yüklenen dosyanın ham baytları (format otomatik anlaşılır). |
+| | `numpy.ndarray` | **Varsayılan kanal düzeni RGB** (Gradio / PIL / matplotlib). `cv2.imread` ile okuduysan `color_order="bgr"` ver. Gri, 16-bit ve float (0–1) diziler de kabul edilir. |
+| | `PIL.Image` | Her mod kabul edilir. |
+| | Şeffaf PNG | Şeffaf alanlar otomatik olarak arka plan sayılır, çıktıda da şeffaf kalır. |
+| **Çıktı** | `BackgroundRemovalResult` | Aşağıdaki alanlar. Dışarı verilen tüm görüntüler **RGB / RGBA** düzenindedir. |
+
+| Alan / metot | Döndürdüğü |
+|---|---|
+| `.rgba` | Şeffaf sonuç, `(H, W, 4)` RGBA `uint8` |
+| `.on_color("white")` | Düz renk arka planlı sonuç, `(H, W, 3)` RGB `uint8` |
+| `.to_bytes(background=None, ext=".png")` | Dosya baytları. `background=None` → şeffaf PNG |
+| `.save(yol, background=None)` / `.save_mask(yol, raw=False)` | Diske yazar |
+| `.mask` / `.raw_mask` | Son işlem **sonrası / öncesi** ikili maske, `(H, W)` `uint8` 0/255 |
+| `.alpha` | Kenarı yumuşatılmış alfa, `(H, W)` `uint8` 0–255 |
+| `.timings_ms` | Aşama süreleri ve toplam süre (ms) |
+| `.info` | Kullanılan dikdörtgen, işleme çözünürlüğü, iterasyon sayısı |
+
+> ⚠️ **Şeffaf çıktı her zaman PNG olmalı.** JPEG şeffaflığı desteklemez; `.jpg` ile kaydedilecekse `background=` verilmelidir. Maskeler de PNG kaydedilir (JPEG sıkıştırması maske kenarlarını bozar).
+
+Hatalı girdide (boş dosya, görüntü olmayan dosya, 8 px'ten küçük görüntü) `ValueError` türünden bir hata fırlatılır (`ImageReadError` da bunun alt sınıfıdır); web tarafında yakalanıp kullanıcıya mesaj gösterilmelidir.
+
+### 4) Web sitesine bağlama
+
+Web sitesi sadece **"bayt al → `remove_background` → bayt ver"** yapar. Örnek (FastAPI; Flask'ta da aynı mantık):
+
+```python
+from fastapi import FastAPI, UploadFile, Response
+from src.grabcut import remove_background
+
+app = FastAPI()
+
+@app.post("/remove-bg/grabcut")
+async def grabcut_endpoint(file: UploadFile, bg: str | None = None):
+    try:
+        sonuc = remove_background(await file.read())
+    except ValueError as e:
+        return Response(str(e), status_code=400)
+    return Response(sonuc.to_bytes(background=bg), media_type="image/png",
+                    headers={"X-Time-Ms": f"{sonuc.timings_ms['total']:.0f}"})
+```
+
+Gradio ile (görüntü NumPy RGB olarak gelir):
+
+```python
+import gradio as gr
+from src.grabcut import remove_background
+
+def calistir(img):                     # img: (H, W, 3) RGB
+    return remove_background(img).rgba # (H, W, 4) RGBA → Gradio şeffaf gösterir
+
+gr.Interface(calistir, gr.Image(type="numpy"), gr.Image(type="numpy", format="png")).launch()
+```
+
+**Kullanıcının dikdörtgen çizmesi / fırçayla düzeltme** (opsiyonel): arayüz bu bilgileri orijinal görüntü pikselleri cinsinden verir:
+
+```python
+remove_background(img, rect=(x, y, genislik, yukseklik))   # dikdörtgenin dışı kesin arka plan
+remove_background(img, sure_fg=on_plan_firca, sure_bg=arka_plan_firca)  # (H, W) bool maskeler
+```
+
+### 5) Karşılaştırma ekranı ve U-Net'in aynı yapıya bağlanması
+
+Karşılaştırma ekranının tek kodla çalışması için **her yöntem aynı şeyi döndürmelidir**: `BackgroundRemovalResult`. U-Net tarafı (`src/unet.py`) şunu yapmalıdır:
+
+1. Girdiyi `src.image_io.load_image(source)` ile okumak → `(bgr, alpha)`,
+2. Kendi modeliyle `(H, W)` `uint8` 0/255 maske üretmek,
+3. Aynı son işlemi uygulamak: `refine_mask` → `upscale_mask` → `feather_alpha` (`src/postprocess.py`),
+4. `BackgroundRemovalResult(method="unet", image_bgr=..., alpha=..., mask=..., raw_mask=..., timings_ms=...)` döndürmek.
+
+Böylece web sitesi yöntemleri bir sözlükte toplar:
+
+```python
+from src.grabcut import remove_background as grabcut
+# from src.unet import remove_background as unet      ← Ömer'in modülü hazır olunca
+
+YONTEMLER = {"GrabCut": grabcut}   # {"GrabCut": grabcut, "U-Net": unet, ...}
+sonuclar = {ad: f(girdi) for ad, f in YONTEMLER.items()}
+# her sonuç için: .rgba, .mask, .timings_ms["total"]  → yan yana göster
+```
+
+**Metrikler** (`src/metrics.py`, birlikte yazılacak) yalnızca `sonuc.mask` ile gerçek maskeyi (`data/ecommerce_test/masks/<ad>.png`) karşılaştırır; maskeler aynı boyutta ve 0/255'tir. Son işlemin etkisini ölçmek için `sonuc.raw_mask` kullanılır.
+
+### 6) Ayarlar
+
+```python
+from src.grabcut import remove_background, GrabCutConfig
+from src.preprocess import PreprocessConfig
+from src.postprocess import PostprocessConfig
+
+ayar = GrabCutConfig(
+    iterations=5,          # GrabCut iterasyonu
+    margin=0.05,           # otomatik dikdörtgen payı (kenarların %5'i)
+    seed=0,                # sabit tohum → aynı girdi her zaman aynı sonuç
+    preprocess=PreprocessConfig(max_side=640, denoise=True),
+    postprocess=PostprocessConfig(),   # None → son işlem kapalı ("önce/sonra" karşılaştırması için)
+)
+sonuc = remove_background("foto.jpg", config=ayar)
+```
+
+| Ayar | Varsayılan | Etkisi |
+|---|---|---|
+| `max_side` | 640 | İşleme çözünürlüğü. Büyütmek kaliteyi az artırır, süreyi çok artırır. Çıktı her zaman orijinal boyuttadır. |
+| `denoise` | `True` | Bilateral filtre; dokulu arka planlarda renk modelini temizler. |
+| `min_component_ratio` | 0.15 | En büyük parçanın %15'inden küçük kopuk parçalar silinir (birden fazla nesne korunur). |
+| `max_hole_ratio` | 0.01 | Nesne alanının %1'inden küçük delikler doldurulur; çanta sapı içi gibi büyük boşluklar korunur. |
+| `feather_sigma_ratio` | 0.0015 | Kenar yumuşatma miktarı; 0 → keskin kenar. |
+
+### 7) Bilinen sınırlılıklar (rapor / hata analizi için)
+
+- **Otomatik dikdörtgen**, nesnenin ortada olduğunu ve görüntü kenarına değmediğini varsayar. Nesne kenara taşıyorsa taşan kısım kesilir → `rect` veya fırça ipucu verilmelidir.
+- Nesne ile arka plan **renkleri benzerse** GrabCut (renk modeli) başarısız olur.
+- Saç, tüy, şeffaf cam gibi **yarı saydam** bölgeler ikili maskeyle tam ayrılamaz.
+- Hız: 640 px işleme çözünürlüğünde görüntü başına yaklaşık 1–2 sn (CPU). Sürenin çoğu `cv2.grabCut` çağrısıdır.
 
 ---
 

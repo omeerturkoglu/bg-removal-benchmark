@@ -15,8 +15,8 @@
 
 | # | Görev | Sorumlu | İlgili Faz | Durum |
 |---|---|---|---|---|
-| 1 | GrabCut uygulaması | İbrahim Emir Çınkır | Faz 1 | Başlamadı |
-| 2 | Son işlem (post-processing) | İbrahim Emir Çınkır | Faz 4 | Başlamadı |
+| 1 | GrabCut uygulaması | İbrahim Emir Çınkır | Faz 1 | Devam (kod hazır, gerçek fotoğraf testi kaldı) |
+| 2 | Son işlem (post-processing) | İbrahim Emir Çınkır | Faz 4 | Devam (GrabCut'a uygulandı, U-Net bekleniyor) |
 | 3 | Gradio arayüzü | İbrahim Emir Çınkır | Faz 5 | Başlamadı |
 | 4 | Veri seti hazırlığı ve etiketleme | Ömer Türkoğlu | Faz 2 | Başlamadı |
 | 5 | U-Net eğitimi ve deneyleri | Ömer Türkoğlu | Faz 3 | Başlamadı |

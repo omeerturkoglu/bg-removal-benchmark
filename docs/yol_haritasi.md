@@ -36,12 +36,15 @@ E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı — fazlar ve yapılacakla
 
 ## Faz 1 — GrabCut (2–3 gün)
 
-- [ ] Görüntü okuma/yazma yardımcılarının yazılması
-- [ ] Dikdörtgen tabanlı GrabCut uygulaması (`src/grabcut.py`)
-- [ ] Maskeden alfa kanalı üretilip şeffaf PNG (RGBA) kaydedilmesi
-- [ ] Beyaz / düz renk arka plan seçeneğinin eklenmesi
-- [ ] Dikdörtgenin otomatik belirlenmesi (ör. kenarlardan sabit pay) seçeneğinin denenmesi
-- [ ] Birkaç örnek ürün fotoğrafı üzerinde uçtan uca test
+- [x] Görüntü okuma/yazma yardımcılarının yazılması (`src/image_io.py`)
+- [x] Dikdörtgen tabanlı GrabCut uygulaması (`src/grabcut.py`)
+- [x] Ön işlem: küçültme, bilateral filtre, şeffaf girdi desteği (`src/preprocess.py`)
+- [x] Maskeden alfa kanalı üretilip şeffaf PNG (RGBA) kaydedilmesi
+- [x] Beyaz / düz renk arka plan seçeneğinin eklenmesi
+- [x] Dikdörtgenin otomatik belirlenmesi (kenarlardan %5 pay) + kullanıcı dikdörtgeni / fırça ipucu desteği
+- [x] Komut satırı arayüzü (`python -m src.grabcut`) ve README'ye entegrasyon rehberi
+- [x] Sentetik görüntülerle uçtan uca test (yol, bayt, NumPy, PIL, şeffaf PNG, EXIF, 16-bit girdiler)
+- [ ] Gerçek fotoğraflar üzerinde uçtan uca test
 - [ ] İlk önce/sonra görsellerinin `results/ornek_ciktilar/` klasörüne kaydedilmesi
 
 ## Faz 2 — Veri & Metrikler (3–4 gün)
@@ -69,10 +72,11 @@ E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı — fazlar ve yapılacakla
 
 ## Faz 4 — Son İşlem (2–3 gün)
 
-- [ ] Morfolojik açma / kapama uygulanması (`src/postprocess.py`)
-- [ ] En büyük bağlı bileşenin korunması
-- [ ] Gaussian blur / guided filter ile kenar yumuşatma
-- [ ] Son işlemin GrabCut ve U-Net maskelerine uygulanması
+- [x] Morfolojik açma / kapama uygulanması (`src/postprocess.py`)
+- [x] En büyük bağlı bileşenin korunması (+ ona yakın büyüklükteki bileşenler, küçük delik doldurma)
+- [x] Gaussian blur ile kenar yumuşatma (guided filter `opencv-contrib` gerektirdiği için eklenmedi)
+- [x] Son işlemin GrabCut maskelerine uygulanması
+- [ ] Son işlemin U-Net maskelerine uygulanması (fonksiyonlar hazır, U-Net modülü bekleniyor)
 - [ ] Son işlem öncesi/sonrası metrik ve görsel karşılaştırma
 
 ## Faz 5 — Arayüz (2–3 gün)
