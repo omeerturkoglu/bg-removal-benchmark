@@ -49,7 +49,7 @@ E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı — fazlar ve yapılacakla
 - [ ] DUTS-TR / DUTS-TE veri setinin indirilip `data/raw/` altına yerleştirilmesi
 - [ ] Veri setinin ön işlenmesi (yeniden boyutlandırma, maske ikilileştirme) → `data/processed/`
 - [x] Eğitim / doğrulama ayrımının yapılması (DUTS-TR: %90 train / %10 val, seed=42)
-- [ ] 50–100 adet e-ticaret ürün fotoğrafının toplanması (ayakkabı, çanta, saat, kozmetik, elektronik vb.)
+- [x] 50–100 adet e-ticaret ürün fotoğrafının toplanması (60 adet, Openverse CC lisanslı) (ayakkabı, çanta, saat, kozmetik, elektronik vb.)
 - [ ] Ürün fotoğraflarının CVAT veya Label Studio ile etiketlenmesi → `data/ecommerce_test/`
 - [x] Metrik fonksiyonlarının yazılması (`src/metrics.py`): IoU, Dice/F1, MAE, çıkarım süresi
 - [x] Metrik fonksiyonlarının basit örneklerle doğrulanması

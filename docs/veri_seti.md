@@ -98,7 +98,8 @@ data/
 
 ### Nasıl Toplanacak?
 
-- **Öncelikli kaynak:** Ekip üyelerinin kendi çektiği fotoğraflar. Telif sorunu yoktur.
+- **Kullanılan yöntem:** [Openverse](https://openverse.org) üzerinden yalnızca ticari kullanım ve değiştirmeye izin veren CC lisanslı görseller (CC0, PDM, CC BY, CC BY-SA). `scripts/fetch_candidates.py` adayları indirir, `scripts/contact_sheet.py` eleme ızgarası üretir, `scripts/select_final.py` seçilen 60 görseli (6 kategori × 10, kolay/orta/zor notlu) `images/` altına taşır ve `kaynaklar.csv`'yi yazar. Görseller public repoya konmaz, Drive ile paylaşılır.
+- **Alternatif:** Ekip üyelerinin kendi çektiği fotoğraflar.
 - **Alternatif:** Ticari kullanıma ve değiştirmeye izin veren ücretsiz stok fotoğraf siteleri (lisans koşulları her görsel için ayrıca kontrol edilmeli).
 - ❗ E-ticaret sitelerinden izinsiz görsel toplanmamalıdır (telif hakkı ve site kullanım koşulları).
 - Her görselin kaynağı ve lisansı `data/ecommerce_test/kaynaklar.csv` gibi bir dosyada kayıt altına alınmalıdır.
@@ -129,5 +130,5 @@ data/ecommerce_test/
 - [x] DUTS-TR ve DUTS-TE resmi sayfadan indirildi ve `data/raw/` altına açıldı
 - [x] Resmi sayfadaki düzeltme listesi uygulandı, görüntü–maske eşleşmesi doğrulandı
 - [x] DUTS-TR içinden doğrulama (validation) kısmı ayrıldı
-- [ ] E-ticaret ürün fotoğrafları toplandı ve kaynakları kayıt altına alındı
+- [x] E-ticaret ürün fotoğrafları toplandı ve kaynakları kayıt altına alındı (60 görsel, Openverse, `kaynaklar.csv`)
 - [ ] Ürün fotoğrafları etiketlendi, maskeler `data/ecommerce_test/masks/` altına kaydedildi
