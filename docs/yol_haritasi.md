@@ -27,11 +27,12 @@ E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı — fazlar ve yapılacakla
 - [x] Gizlilik kontrolü (commit e-postası noreply, gizli dosyalar `.gitignore`'da)
 - [x] Rollerin paylaşılması (Kişi A: İbrahim Emir Çınkır, Kişi B: Ömer Türkoğlu)
 - [x] README'deki agent hazırlık talimatları bölümünün silinmesi
-- [ ] İbrahim'in GitHub collaborator davetini kabul etmesi
+- [x] İbrahim'in GitHub collaborator davetini kabul etmesi
 - [ ] Her iki ekip üyesinin yerelde sanal ortam (`venv`) kurması
 - [ ] `pip install -r requirements.txt` ile bağımlılıkların kurulması
 - [ ] Google Colab'da GPU'lu çalışma ortamının hazırlanması (Drive bağlantısı, repo klonlama)
-- [ ] Kod stili ve branch/commit kurallarının belirlenmesi
+- [x] Branch kuralı: herkes kendi branch'inde çalışır (`Omer`, `Emir`), `main`'e doğrudan commit atılmaz; işler Pull Request ile `main`'e birleştirilir
+- [ ] Kod stili kurallarının belirlenmesi
 
 ## Faz 1 — GrabCut (2–3 gün)
 
@@ -47,24 +48,24 @@ E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı — fazlar ve yapılacakla
 
 - [ ] DUTS-TR / DUTS-TE veri setinin indirilip `data/raw/` altına yerleştirilmesi
 - [ ] Veri setinin ön işlenmesi (yeniden boyutlandırma, maske ikilileştirme) → `data/processed/`
-- [ ] Eğitim / doğrulama ayrımının yapılması
-- [ ] 50–100 adet e-ticaret ürün fotoğrafının toplanması (ayakkabı, çanta, saat, kozmetik, elektronik vb.)
+- [x] Eğitim / doğrulama ayrımının yapılması (DUTS-TR: %90 train / %10 val, seed=42)
+- [x] 50–100 adet e-ticaret ürün fotoğrafının toplanması (60 adet, Openverse CC lisanslı) (ayakkabı, çanta, saat, kozmetik, elektronik vb.)
 - [ ] Ürün fotoğraflarının CVAT veya Label Studio ile etiketlenmesi → `data/ecommerce_test/`
-- [ ] Metrik fonksiyonlarının yazılması (`src/metrics.py`): IoU, Dice/F1, MAE, çıkarım süresi
-- [ ] Metrik fonksiyonlarının basit örneklerle doğrulanması
+- [x] Metrik fonksiyonlarının yazılması (`src/metrics.py`): IoU, Dice/F1, MAE, çıkarım süresi
+- [x] Metrik fonksiyonlarının basit örneklerle doğrulanması
 - [ ] GrabCut'ın test setleri üzerinde ilk metrik sonuçlarının alınması (baseline)
 
 ## Faz 3 — U-Net Eğitimi (1–1,5 hafta)
 
-- [ ] PyTorch `Dataset` / `DataLoader` sınıflarının yazılması (`src/dataset.py`)
-- [ ] albumentations ile veri artırma hattının kurulması
-- [ ] segmentation-models-pytorch ile ResNet34 encoder'lı U-Net tanımlanması (`src/unet.py`)
-- [ ] Kayıp fonksiyonunun seçilmesi (ör. BCE + Dice)
-- [ ] Colab defterinde eğitim döngüsünün kurulması (`notebooks/`)
-- [ ] Loss ve IoU değerlerinin epoch bazında kaydedilmesi
-- [ ] En iyi doğrulama skoruna sahip modelin `models/` altına kaydedilmesi (Colab'dan Drive'a yedeklenmesi ve demo bilgisayarına kopyalanması)
+- [x] PyTorch `Dataset` / `DataLoader` sınıflarının yazılması (`src/dataset.py`)
+- [x] albumentations ile veri artırma hattının kurulması
+- [x] segmentation-models-pytorch ile ResNet34 encoder'lı U-Net tanımlanması (`src/unet.py`)
+- [x] Kayıp fonksiyonunun seçilmesi (ör. BCE + Dice)
+- [x] Colab defterinde eğitim döngüsünün kurulması (`src/train.py`, kaldığı yerden devam eder) (`notebooks/`)
+- [x] Loss ve IoU değerlerinin epoch bazında kaydedilmesi
+- [x] En iyi doğrulama skoruna sahip modelin `models/` altına kaydedilmesi (Colab'dan Drive'a yedeklenmesi ve demo bilgisayarına kopyalanması)
 - [ ] Hiperparametrelerin (öğrenme oranı, batch size, görüntü boyutu, epoch) kayıt altına alınması
-- [ ] Eğitim grafiklerinin `results/grafikler/` klasörüne kaydedilmesi
+- [x] Eğitim grafiklerinin `results/grafikler/` klasörüne kaydedilmesi
 
 ## Faz 4 — Son İşlem (2–3 gün)
 
