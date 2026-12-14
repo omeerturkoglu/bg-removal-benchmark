@@ -8,3 +8,6 @@ matplotlib
 pandas
 tqdm
 gradio
+fastapi
+uvicorn
+python-multipart

@@ -11,7 +11,7 @@ E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı — fazlar ve yapılacakla
 | Faz 2 — Veri & Metrikler | DUTS, kendi test setimiz, metrik kodları | 3–4 gün |
 | Faz 3 — U-Net Eğitimi | Transfer learning ile eğitim | 1–1,5 hafta |
 | Faz 4 — Son İşlem | Morfoloji, kenar yumuşatma | 2–3 gün |
-| Faz 5 — Arayüz | Gradio demosu | 2–3 gün |
+| Faz 5 — Arayüz | Vitrin web sitesi (localhost) | 2–3 gün |
 | Faz 6 — Deneyler | Karşılaştırma ve hata analizi | 3–4 gün |
 | Faz 7 — Rapor & Sunum | Word raporu, slaytlar, README | 1 hafta |
 
@@ -84,18 +84,18 @@ E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı — fazlar ve yapılacakla
 > **Amaç:** Hocaya modellerin başarılı çalıştığını göstermek ve yöntemlerin çıktı farklarını yan yana sunmak.
 > Arayüz (`app/`) model / işlem kodu içermez; tüm işlemler `src/` içindeki modüllerden çağrılır. Böylece demo ile rapordaki sonuçlar aynı koddan üretilir.
 
-**Sekme 1 — Tek Yöntem (son kullanıcı senaryosu)**
+**Vitrin web sitesi (FastAPI + HTML/CSS/JS, `python -m app`)**
 
-- [ ] Gradio arayüzünün tasarlanması (`app/`)
-- [ ] Fotoğraf yükleme bileşeni
-- [ ] Yöntem seçimi (GrabCut / U-Net, son işlem açık/kapalı)
-- [ ] Arka plan seçimi (şeffaf / beyaz / düz renk)
-- [ ] Sonucun indirilebilir PNG olarak sunulması
-
-**Sekme 2 — Karşılaştırma (hocaya gösterim)**
-
-- [ ] Tek fotoğraf yüklenince tüm yöntemlerin çıktılarının yan yana gösterilmesi: GrabCut | U-Net | U-Net + son işlem | (opsiyonel) `rembg`
-- [ ] Her yöntem için çıkarım süresinin (ms) çıktının altında gösterilmesi
+- [x] Sunucu (`app/main.py`) ve yöntem listesi (`app/methods.py`); yeni yöntem = tek kayıt
+- [x] U-Net'in ortak sonuç tipine bağlanması (`src/unet.py` → `remove_background`, kendi akışıyla)
+- [x] Fotoğraf yükleme (sürükle-bırak / tıkla, PNG-JPEG, en fazla 15 MB)
+- [x] Yöntem seçimi (GrabCut / U-Net) ve tek tıkla arka plan kaldırma
+- [x] Arka plan seçimi (şeffaf / beyaz / gri / renk) ve PNG indirme
+- [x] "Karşılaştır": seçilmeyen yöntem de çalışır, sonuçlar yan yana + süreler (daha hızlı olan işaretlenir)
+- [x] Maske görünümü; GrabCut için son işlem önce / sonra anahtarı
+- [x] Vitrin kartı: sonucun e-ticaret ürün kartında önizlemesi
+- [ ] Ömer'in kendi tarayıcısında denemesi
+- [ ] (DeepLabV3+ yapılırsa) `app/methods.py`'ye eklenmesi
 - [ ] Seçilen görüntü `data/ecommerce_test/` içindense (gerçek maskesi varsa) IoU, Dice ve MAE değerlerinin tablo halinde gösterilmesi
 - [ ] İsteğe bağlı: maskelerin de (siyah-beyaz) yan yana gösterilmesi
 
@@ -106,13 +106,13 @@ E-Ticaret Ürünleri için Arka Plan Kaldırma Aracı — fazlar ve yapılacakla
 
 **Hazır demo örnekleri**
 
-- [ ] `data/ecommerce_test/` içinden 6–8 örnek seçilip arayüze hazır örnek (examples) olarak eklenmesi
+- [x] `data/ecommerce_test/` içinden 6 örnek seçilip arayüze hazır örnek (examples) olarak eklenmesi
 - [ ] Örneklerin her kategoriyi ve bilinçli zor durumları (şeffaf şişe, ürünle benzer renkli arka plan, gölge) kapsaması
 
 **Model ağırlıkları ve test**
 
 - [ ] Colab'da eğitilen en iyi U-Net ağırlığının (`.pth`) indirilip demo bilgisayarında `models/` altına kopyalanması (ağırlıklar `.gitignore` nedeniyle git ile gelmez)
-- [ ] Ağırlık dosyası yoksa arayüzün anlaşılır bir uyarı vermesi
+- [x] Ağırlık dosyası yoksa arayüzün anlaşılır bir uyarı vermesi
 - [ ] Arayüzün yerelde ve Colab'da test edilmesi
 - [ ] Sunum yapılacak bilgisayarda internetsiz (offline) çalıştığının test edilmesi
 

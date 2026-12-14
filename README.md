@@ -101,7 +101,7 @@ Tüm yöntemler **aynı test görüntüleri** ve **aynı metrik fonksiyonlarıyl
 - **matplotlib** — grafikler ve görsel karşılaştırmalar
 - **pandas** — sonuç tabloları
 - **tqdm** — ilerleme çubukları
-- **Gradio** — web arayüzü (demo)
+- **FastAPI + uvicorn** — web sitesi (Vitrin, localhost); arayüz düz HTML / CSS / JS, internet gerektirmez
 - **Google Colab** — GPU ile model eğitimi
 
 ---
@@ -133,7 +133,7 @@ background-removal/
 │   ├── grafikler/        # Loss, IoU grafikleri
 │   └── tablolar/         # Metrik karşılaştırma tabloları
 ├── docs/                 # Plan, görev dağılımı, veri seti, metrik, rapor ve sunum taslakları
-└── app/                  # Gradio arayüzü (geliştirme aşamasında eklenecek)
+└── app/                  # Vitrin web sitesi: FastAPI sunucu (main.py) + yöntem listesi (methods.py) + static/ (HTML/CSS/JS)
                           #   Sekme 1: Tek yöntem → şeffaf/beyaz arka planlı indir
                           #   Sekme 2: Karşılaştırma → tüm yöntemler yan yana + süre + IoU/Dice/MAE
                           #   Model kodu içermez; src/ modüllerini çağırır
@@ -150,7 +150,7 @@ background-removal/
 | **Faz 2 — Veri & Metrikler** | DUTS'u indirme, kendi test setini toplama ve etiketleme, metrik kodları | 3–4 gün |
 | **Faz 3 — U-Net Eğitimi** | Transfer learning ile eğitim, loss/IoU takibi, en iyi modeli kaydetme | 1–1,5 hafta |
 | **Faz 4 — Son İşlem** | Morfoloji, kenar yumuşatma, önce/sonra karşılaştırması | 2–3 gün |
-| **Faz 5 — Arayüz** | Gradio: fotoğraf yükle → yöntem seç → şeffaf/beyaz arka planlı indir; yöntemleri yan yana gösteren karşılaştırma sekmesi | 2–3 gün |
+| **Faz 5 — Arayüz** | Vitrin web sitesi: fotoğraf yükle → yöntem seç → arka planı kaldır → "Karşılaştır" ile diğer yöntem yan yana | 2–3 gün |
 | **Faz 6 — Deneyler** | Tüm yöntemlerin karşılaştırılması, hata analizi | 3–4 gün |
 | **Faz 7 — Rapor & Sunum** | Word raporu, sunum slaytları, README'nin son hali | 1 hafta |
 
@@ -164,7 +164,7 @@ background-removal/
 |---|---|
 | GrabCut uygulaması | İbrahim Emir Çınkır |
 | Son işlem (post-processing) | İbrahim Emir Çınkır |
-| Gradio arayüzü | İbrahim Emir Çınkır |
+| Web sitesi (Vitrin) | Ömer Türkoğlu |
 | Veri seti hazırlığı ve etiketleme | Ömer Türkoğlu |
 | U-Net eğitimi ve deneyleri | Ömer Türkoğlu |
 | Metrik kodları | **Birlikte** (sonuçların karşılaştırılabilir olması için) |
@@ -197,6 +197,19 @@ pip install -r requirements.txt
 ```
 
 > GrabCut modülü yalnızca `opencv-python` ve `numpy` ister. Tüm komutlar ve `import`'lar **proje kök klasöründen** çalıştırılmalıdır (`from src.grabcut import ...`).
+
+### Web sitesi (Vitrin)
+
+```bash
+python -m app          # http://127.0.0.1:8000 adresinde açılır, tarayıcı otomatik başlar (kapatmak: Ctrl+C)
+```
+
+- U-Net için `models/best.pth` gerekir (git'te yok, Drive'dan kopyalanır). Dosya yoksa site çalışır, U-Net kartı "kullanılamıyor" görünür.
+- Örnek ürün fotoğrafları `data/ecommerce_test/images/` klasöründen gelir (git'te yok, Drive'dan kopyalanır). Yoksa sadece yükleme alanı görünür.
+- Akış: fotoğraf yükle (veya örneğe tıkla) → GrabCut / U-Net seç → **Arka Planı Kaldır** → **Karşılaştır** ile diğer yöntem yan yana.
+  Görünümler: *Sonuç* (şeffaf / beyaz / gri / renkli zemin), *Maske* (GrabCut için son işlem önce/sonra), *Vitrin kartı* (ürün kartı önizlemesi). PNG olarak indirilebilir.
+- Model sunucu açılırken bir kez RAM'e yüklenir ve **bilgisayarın kendi işlemcisinde (CPU)** çalışır: internet, GPU veya Colab gerekmez.
+- Yeni yöntem eklemek (ör. DeepLabV3+): `app/methods.py` içindeki `METHODS` sözlüğüne bir kayıt eklemek yeterli.
 
 ---
 
@@ -319,20 +332,22 @@ remove_background(img, sure_fg=on_plan_firca, sure_bg=arka_plan_firca)  # (H, W)
 
 ### 5) Karşılaştırma ekranı ve U-Net'in aynı yapıya bağlanması
 
-Karşılaştırma ekranının tek kodla çalışması için **her yöntem aynı şeyi döndürmelidir**: `BackgroundRemovalResult`. U-Net tarafı (`src/unet.py`) şunu yapmalıdır:
+Karşılaştırma ekranının tek kodla çalışması için **her yöntem aynı şeyi döndürmelidir**: `BackgroundRemovalResult`.
 
-1. Girdiyi `src.image_io.load_image(source)` ile okumak → `(bgr, alpha)`,
-2. Kendi modeliyle `(H, W)` `uint8` 0/255 maske üretmek,
-3. Aynı son işlemi uygulamak: `refine_mask` → `upscale_mask` → `feather_alpha` (`src/postprocess.py`),
-4. `BackgroundRemovalResult(method="unet", image_bgr=..., alpha=..., mask=..., raw_mask=..., timings_ms=...)` döndürmek.
+**Karar:** Yöntemlerin aynı ön / son işlemden geçmesi gerekmez. GrabCut kendi hattıyla (ön işlem → GrabCut → son işlem) çalışır. U-Net (`src/unet.py` → `remove_background`) kendi akışıyla çalışır:
+
+1. Girdiyi `src.image_io.load_image(source)` ile okur → `(bgr, alpha)`,
+2. Modelin kendi ön işlemi (320 px + ImageNet normalizasyonu) ile olasılık haritası üretir,
+3. `alpha` = modelin yumuşak kenarlı olasılığı, `mask` = 0.5 eşiğiyle 0/255; son işlem uygulanmaz (`raw_mask = mask`),
+4. `BackgroundRemovalResult(method="unet", ...)` döndürür.
 
 Böylece web sitesi yöntemleri bir sözlükte toplar:
 
 ```python
 from src.grabcut import remove_background as grabcut
-# from src.unet import remove_background as unet      ← Ömer'in modülü hazır olunca
+from src.unet import remove_background as unet
 
-YONTEMLER = {"GrabCut": grabcut}   # {"GrabCut": grabcut, "U-Net": unet, ...}
+YONTEMLER = {"GrabCut": grabcut, "U-Net": unet}   # sitede: app/methods.py
 sonuclar = {ad: f(girdi) for ad, f in YONTEMLER.items()}
 # her sonuç için: .rgba, .mask, .timings_ms["total"]  → yan yana göster
 ```
